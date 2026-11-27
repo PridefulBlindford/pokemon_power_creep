@@ -1,21 +1,52 @@
 """
-Author(s): Nathanael Ogden
+Author(s): Nathanael Ogden, Xander Dickens
 Date: 11/11/2026
 this file makes the training and test data files. 
 """
 import requests
+
 #main
+def main():
+    print(len(make_form_list()))
+
 
 #helper functions
+def make_form_list():
+    """
+    this finds every pokemon form we want to use as data
+    returns a list of integer indices corresponding to the pokemon to use
+    """
+    raw_data = requests.get("https://pokeapi.co/api/v2/pokemon/?limit=1600").json()["results"]
+    indices = []
+    cut_phrases = ["-gmax", "alcremie-", "unown-", "-east", "spiky-eared", "deerling-", "sawsbuck-", 
+                   "genesect-", "keldeo-", "vivillon-", "-yellow", "-orange", "-blue", "-white", "furfrou-", 
+                   "xerneas-", "pikachu-", "-battle-bond", "-ash", "-totem", "-green", "-indigo", 
+                   "-violet", "-busted", "-original", "mothim-", "scatterbug-", "spewpa-", "rockruff-", 
+                   "eevee-", "cramorant-", "toxtricity-", "-antique", "morpeko-", "-dada", "-three", 
+                   "-droopy", "-stretchy", "gimmighoul", "koraidon-", "miraidon-", "-artisan", "-masterpiece"]
+
+    i = 0
+    for pkmn in raw_data:
+        i += 1
+        # only cut once we get to alternate forms to preserve the original pokemon
+        if i > 1025 and any(phrase in pkmn["name"] for phrase in cut_phrases):
+            continue
+        # locate just the integer number
+        indices.append(int(pkmn["url"].split("/")[-2]))
+
+    # currently 1244 results as of 11/27
+    return indices
+
 def find_generation(pokemon_id):
     """
     this finds the generation number for a given pokemon
-    pokemon_id: the id of the pokemon as a string.
+    pokemon_id: the id of the pokemon as string or int.
     returns a string representing the generation number.
     """
     #make a request for the pokemon's data and use the requests json method to turn it into a dictionary.
-    pokemon=requests.get("https://pokeapi.co/api/v2/pokemon/"+pokemon_id+"/")
+    pokemon=requests.get("https://pokeapi.co/api/v2/pokemon-form/"+str(pokemon_id)+"/")
     pokemon_data=pokemon.json()
+    print(pokemon_data)
     #find the first game the pokemon was in
     pokemon_first_game=pokemon_data["game_indices"][0]["version"]["name"]
     pokemon_first_game=pokemon_first_game.lower()
@@ -133,3 +164,7 @@ def create_pokemon_files():
     returns nothing but created files
     """
     return
+
+#run the main function
+if __name__ == "__main__":
+    main()
