@@ -78,14 +78,14 @@ def find_type_string(pokemon_id):
     for i in range(len(possible_pokemon_types)):
         if possible_pokemon_types[i]["name"]==pokemon_types[0] or possible_pokemon_types[i]["name"]==pokemon_types[1]:
             if i==0:
-                type_string=type_string+"yes"
+                type_string=type_string+"yes,"
             else:
-                type_string=type_string+" yes"
+                type_string=type_string+"yes,"
         else:
             if i==0:
-                type_string=type_string+"no"
+                type_string=type_string+"no,"
             else:
-                type_string=type_string+" no"
+                type_string=type_string+"no,"
     return type_string
 
 def find_stats_mean():
@@ -96,8 +96,12 @@ def find_stats_mean():
     #create a list for the value of each stat
     pokemon_stats_list=[0,0,0,0,0,0]
     #use a for loop to get the total for each stat.
-    for i in range(1025):
-        pokemon=requests.get("https://pokeapi.co/api/v2/pokemon/"+str(i+1)+"/")
+    for i in range(1351):
+        #get all the pokemon, with the normal i if it is 1025 or less and the difference between i and 1025 with 10000 added on for these pokemon ids. 
+        if i<=1024:
+            pokemon=requests.get("https://pokeapi.co/api/v2/pokemon/"+str(i+1)+"/")
+        else:
+            pokemon=requests.get("https://pokeapi.co/api/v2/pokemon/"+str(10000+i-1024)+"/")
         for j in range(len(pokemon_stats_list)):
             pokemon_stats_list[j]=pokemon_stats_list[j]+pokemon.json()["stats"][j]["base_stat"]
     #use a for loop to divide each value by the number of pokemon
@@ -127,9 +131,15 @@ def find_stat_difference(stat_mean,pokemon_id):
         base_stat_difference=base_stat_difference+(pokemon.json()["stats"][i]["base_stat"]-stat_mean[i])
     return base_stat_difference
 
+
 def create_pokemon_files():
     """
     this create the test and training data files.
     returns nothing but created files
     """
+    test_file=open("pokemon_test.txt","a")
+    train_file=open("pokemon_train.txt","a")
+    file_header="pokemon,effective BST,is normal type,is fighting type,is flying type,is poison type,is ground type,is rock type,is bug type,is ghost type,is steel type,is fire type,is water type,is grass type,is electric type,is psychic type,is ice type,is dragon type,is dark type,is fairy type,attacking stat difference,speed,ability one,ability two,ability three,base stat total,attack,special attack,defense,special defense,hp"
     return
+
+print(requests.get("https://pokeapi.co/api/v2/pokemon/").json())
