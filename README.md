@@ -15,3 +15,7 @@ Xander: 11-22-26 (2 hrs)
 -Going through api pokemon storage to understand structure
 -Creating list of keywords to drop when creating dataset
 -Build make_form_list function
+Xander: 11-27-26 (2 hrs)
+-Refactor pokemon builder to minimize API calls
+-Restructure code to be object oriented
+-Implement basic pokemon object
