@@ -3,11 +3,16 @@ Author(s): Nathanael Ogden, Xander Dickens
 Date: 11/11/2026
 this file makes the training and test data files. 
 """
+import pokemon
 import requests
+
 
 #main
 def main():
     print(len(make_form_list()))
+    
+    
+    create_pokemon_files()
 
 
 #helper functions
@@ -44,29 +49,18 @@ def find_type_string(pokemon_id):
     pokemon_id: a string representing the id of the pokemon
     returns a string of yes and no for whether is the pokemon is each type.
     """
-    #get the pokemon data and make a list of the pokemon's type, then the get the list of all of the possible types for a pokemon also as a list.
-    pokemon=requests.get("https://pokeapi.co/api/v2/pokemon/"+pokemon_id+"/")
-    pokemon_data=pokemon.json()
-    pokemon_primary_type=pokemon_data["types"][0]["type"]["name"]
-    if len(pokemon_data["types"])>1:
-        pokemon_secondary_type=pokemon_data["types"][1]["type"]["name"]
-    else:
-        pokemon_secondary_type=""
-    pokemon_types=[pokemon_primary_type,pokemon_secondary_type]
+    #get the list of pokemon types using the pokemon class, then the get the list of all of the possible types for a pokemon also as a list.
+    current_pokemon=pokemon.Pokemon(pokemon_id)
+    pokemon_types=[current_pokemon.primary_type,current_pokemon.secondary_type]
+    
     possible_pokemon_types=requests.get("https://pokeapi.co/api/v2/type/").json()["results"]
     type_string=" "
     #use a for loop to see if the type is in the list of types for the given pokemon.
     for i in range(len(possible_pokemon_types)):
-        if possible_pokemon_types[i]["name"]==pokemon_types[0] or possible_pokemon_types[i]["name"]==pokemon_types[1]:
-            if i==0:
-                type_string=type_string+"yes,"
-            else:
-                type_string=type_string+"yes,"
+        if pokemon_types[0]==possible_pokemon_types[i]["name"] or pokemon_types[1]==possible_pokemon_types[i]["name"]:
+            type_string=type_string="yes,"
         else:
-            if i==0:
-                type_string=type_string+"no,"
-            else:
-                type_string=type_string+"no,"
+            type_string=type_string+"no,"
     return type_string
 
 def find_stats_mean(indices):
@@ -77,20 +71,14 @@ def find_stats_mean(indices):
     """
     #create a list for the value of each stat
     pokemon_stats_list=[0,0,0,0,0,0]
+    
     #use a for loop to get the total for each stat.
-<<<<<<< HEAD
-    for i in range(1351):
-        #get all the pokemon, with the normal i if it is 1025 or less and the difference between i and 1025 with 10000 added on for these pokemon ids. 
-        if i<=1024:
-            pokemon=requests.get("https://pokeapi.co/api/v2/pokemon/"+str(i+1)+"/")
-        else:
-            pokemon=requests.get("https://pokeapi.co/api/v2/pokemon/"+str(10000+i-1024)+"/")
-=======
     for index in indices:
-        pokemon=requests.get("https://pokeapi.co/api/v2/pokemon/"+str(index)+"/").json()["stats"]
->>>>>>> 6ca6b5a8983a584a7725ce1bd43190021b9ab72b
-        for j in range(len(pokemon_stats_list)):
-            pokemon_stats_list[j]+=pokemon[j]["base_stat"]
+        current_pokemon=requests.get("https://pokeapi.co/api/v2/pokemon/"+str(index)+"/").json()
+        for j in range(6):
+            pokemon_stats_list[j]=pokemon_stats_list[j]+current_pokemon["stats"][j]["base_stat"]
+        
+        
     
     #use a for loop to divide each value by the number of pokemon
     for i in range(len(pokemon_stats_list)):
@@ -98,21 +86,60 @@ def find_stats_mean(indices):
     
     return pokemon_stats_list
 
+def find_distance_from_mean(pokemon,stats_mean):
+    """
+    this finds the difference in a pokemon stats from the overall mean.
+    pokemon: a pokemon object holding one pokemon
+    stats_mean: a list holding the overall stats mean.
+    returns a list holding the the differences between the pokemon's stats and the stat averages
+    """
+    #find the pokemon stats in a list, and for each value in the list, subtract the pokemon's stat by the stats average and return the new list. 
+    pokemon_stats_list=[pokemon.hp,pokemon.attack,pokemon.defense,pokemon.special_attack,pokemon.special_defense,pokemon.speed]
+    for i in range(6):
+        pokemon_stats_list[i]=pokemon_stats_list[i]-stats_mean[i]
+    return pokemon_stats_list
+
+
+
 
 def create_pokemon_files():
     """
     this create the test and training data files.
     returns nothing but created files
     """
+    #open the test and train files for appending, and create a line for the header of the file with the features to add to both files. 
     test_file=open("pokemon_test.txt","a")
     train_file=open("pokemon_train.txt","a")
-    file_header="pokemon,effective BST,is normal type,is fighting type,is flying type,is poison type,is ground type,is rock type,is bug type,is ghost type,is steel type,is fire type,is water type,is grass type,is electric type,is psychic type,is ice type,is dragon type,is dark type,is fairy type,attacking stat difference,speed,ability one,ability two,ability three,base stat total,attack,special attack,defense,special defense,hp"
+    file_header="pokemon,effective BST,ability one,ability two,ability three,base stat total,hp,attack,defense,special attack,special defense,speed,attacking stat difference,is normal type,is fighting type,is flying type,is poison type,is ground type,is rock type,is bug type,is ghost type,is steel type,is fire type,is water type,is grass type,is electric type,is psychic type,is ice type,is dragon type,is dark type,is fairy type,distance hp from mean,distance attack from mean,distance defense from mean,distance special attack from mean,distance special defense from mean,distance speed from mean,distance base stats from mean,generation"
+    test_file.write(file_header)
+    train_file.write(file_header)
+    #find all the indices of the forms of the pokemon.
+    indices=make_form_list()
+    #use a for loop to go through each index and create a pokemon object using that index. 
+    for index in indices:
+        current_pokemon=pokemon.Pokemon(index)
+        #create a string of the current line and set it equal to the index plus the string represnetation of the pokemon object instance. 
+        current_line=str(index)+","
+        current_line=current_line+current_pokemon.__str__()[:-5]
+        #find the generation to be added to the end of the string, then add the type string . 
+        current_pokemon_generation=current_pokemon.gen
+        current_line=current_line+find_type_string(index)
+        #find the distance for each stat form the mean using the mean stats generated from the whole list. 
+        stats_distance_mean=find_distance_from_mean(current_pokemon,[71.65514469453376, 82.4782958199357, 76.26045016077171, 74.87540192926045, 73.77331189710611, 70.7596463022508])
+        #add each value in the list to the string for the current line.
+        for j in range(len(stats_distance_mean)):
+            current_line=current_line+str(stats_distance_mean[j])+","
+        current_line=current_line+str(sum(stats_distance_mean))+","
+        #add the generation to the end of the line and write it to the test file if it is divisble by five and otherwise add it to the train file.
+        if index%5==4:
+            test_file.write(current_line)
+        else:
+            train_file.write(current_line)
+
     return
 
-<<<<<<< HEAD
-print(requests.get("https://pokeapi.co/api/v2/pokemon/").json())
-=======
+
 #run the main function
 if __name__ == "__main__":
     main()
->>>>>>> 6ca6b5a8983a584a7725ce1bd43190021b9ab72b
+

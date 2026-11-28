@@ -25,8 +25,12 @@ Xander: 11-22-26 (2 hrs)
 -Going through api pokemon storage to understand structure
 -Creating list of keywords to drop when creating dataset
 -Build make_form_list function
+Nathanael: 11-26-2026(2 hrs)
+-went through api  to figure out how Ids work for altenrate forms
+-updated the stat means to account for altenrate forms
+-began making the function to create the files of the data sets. 
 Xander: 11-27-26 (2 hrs)
 -Refactor pokemon builder to minimize API calls
 -Restructure code to be object oriented
 -Implement basic pokemon object
->>>>>>> 6ca6b5a8983a584a7725ce1bd43190021b9ab72b
+

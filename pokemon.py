@@ -12,12 +12,12 @@ class Pokemon:
         index: str or int number representation of the pokemon's order in pokeapi
         """
         #make a request for the pokemon's data and use the requests json method to turn it into a dictionary.
-        data_json = requests.get("https://pokeapi.co/api/v2/pokemon-form/"+str(index)+"/").json()
+        data_json = requests.get("https://pokeapi.co/api/v2/pokemon/"+str(index)+"/").json()
         
         # store variables related to base stats
         self.hp, self.attack, self.defense, self.special_attack, self.special_defense, self.speed = self.__find_base_stats(data_json)
         self.bst = self.hp + self.attack + self.defense + self.special_attack + self.special_defense + self.speed
-        self.usable-stats = self.bst - min(self.attack, self.special_attack)
+        self.usable_stats = self.bst - min(self.attack, self.special_attack)
         self.attacking_diff = abs(self.attack - self.special_attack)
 
         # store variables related to abilities
@@ -58,9 +58,9 @@ class Pokemon:
             if ability["slot"] == 1:
                 ability1 = ability["ability"]["name"]
             elif ability["slot"] == 2:
-                ability1 = ability["ability"]["name"]
+                ability2 = ability["ability"]["name"]
             elif ability["slot"] == 3:
-                ability1 = ability["ability"]["name"]
+                ability_hidden = ability["ability"]["name"]
             else:
                 print("something bad pls help")
 
@@ -115,7 +115,7 @@ class Pokemon:
         returns: string json representation of the pokemon
         """
         # TODO implement json returning for file storage
-        return ""
+        return str(self.usable_stats)+","+str(self.ability1)+","+str(self.ability2)+","+str(self.ability_hidden)+","+str(self.bst)+","+str(self.hp)+","+str(self.attack)+","+str(self.defense)+","+str(self.special_attack)+","+str(self.special_defense)+","+str(self.speed)+","+str(self.attacking_diff)+","+str(self.primary_type)+","+str(self.secondary_type)+","+self.gen
 
 #helper methods
 def signature_ability(name):
