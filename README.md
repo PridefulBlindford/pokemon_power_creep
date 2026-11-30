@@ -34,3 +34,8 @@ Xander: 11-27-26 (2 hrs)
 -Restructure code to be object oriented
 -Implement basic pokemon object
 
+Nathanael: 11-28-2026 (3hrs)
+-edited the methods in the pokemon files to use the pokemon object representation
+-made sure the stats mean worked and added a method to find the difference between the stats and the mean for the stats.
+-created the str method in the pokemon class
+-created and worked on the method to write to the train and test files. 

@@ -43,22 +43,22 @@ def make_form_list():
     return indices
 
 
-def find_type_string(pokemon_id):
+def find_type_string(pokemon):
     """
     this finds the string of features for the different types a pokemon an have.
-    pokemon_id: a string representing the id of the pokemon
+    pokemon: an instance of the pokemon object.
     returns a string of yes and no for whether is the pokemon is each type.
     """
     #get the list of pokemon types using the pokemon class, then the get the list of all of the possible types for a pokemon also as a list.
-    current_pokemon=pokemon.Pokemon(pokemon_id)
-    pokemon_types=[current_pokemon.primary_type,current_pokemon.secondary_type]
     
-    possible_pokemon_types=requests.get("https://pokeapi.co/api/v2/type/").json()["results"]
+    pokemon_types=[pokemon.primary_type,pokemon.secondary_type]
+    
+    possible_pokemon_types=["normal","fighting","flying","poison","ground","rock","bug","ghost","steel","fire","water","grass","electric","psychic","ice","dragon","dark","fairy"]
     type_string=" "
     #use a for loop to see if the type is in the list of types for the given pokemon.
     for i in range(len(possible_pokemon_types)):
-        if pokemon_types[0]==possible_pokemon_types[i]["name"] or pokemon_types[1]==possible_pokemon_types[i]["name"]:
-            type_string=type_string="yes,"
+        if pokemon_types[0]==possible_pokemon_types[i] or pokemon_types[1]==possible_pokemon_types[i]:
+            type_string=type_string+"yes,"
         else:
             type_string=type_string+"no,"
     return type_string
@@ -110,7 +110,7 @@ def create_pokemon_files():
     #open the test and train files for appending, and create a line for the header of the file with the features to add to both files. 
     test_file=open("pokemon_test.txt","a")
     train_file=open("pokemon_train.txt","a")
-    file_header="pokemon,effective BST,ability one,ability two,ability three,base stat total,hp,attack,defense,special attack,special defense,speed,attacking stat difference,is normal type,is fighting type,is flying type,is poison type,is ground type,is rock type,is bug type,is ghost type,is steel type,is fire type,is water type,is grass type,is electric type,is psychic type,is ice type,is dragon type,is dark type,is fairy type,distance hp from mean,distance attack from mean,distance defense from mean,distance special attack from mean,distance special defense from mean,distance speed from mean,distance base stats from mean,generation"
+    file_header="pokemon,effective BST,ability one,ability two,ability three,base stat total,hp,attack,defense,special attack,special defense,speed,attacking stat difference,is normal type,is fighting type,is flying type,is poison type,is ground type,is rock type,is bug type,is ghost type,is steel type,is fire type,is water type,is grass type,is electric type,is psychic type,is ice type,is dragon type,is dark type,is fairy type,distance hp from mean,distance attack from mean,distance defense from mean,distance special attack from mean,distance special defense from mean,distance speed from mean,distance base stats from mean,generation\n"
     test_file.write(file_header)
     train_file.write(file_header)
     #find all the indices of the forms of the pokemon.
@@ -118,12 +118,16 @@ def create_pokemon_files():
     #use a for loop to go through each index and create a pokemon object using that index. 
     for index in indices:
         current_pokemon=pokemon.Pokemon(index)
-        #create a string of the current line and set it equal to the index plus the string represnetation of the pokemon object instance. 
+        #create a string of the current line and set it equal to the index instance. 
         current_line=str(index)+","
-        current_line=current_line+current_pokemon.__str__()[:-5]
+        #split up the string version of the pokemon object into a list so that the last three things are omitted form the line, and add each value using a for loop.
+        pokemon_string_list=current_pokemon.__str__().split(",")
+        
+        for i in range(len(pokemon_string_list)-3):
+            current_line=current_line+str(pokemon_string_list[i])+","
         #find the generation to be added to the end of the string, then add the type string . 
         current_pokemon_generation=current_pokemon.gen
-        current_line=current_line+find_type_string(index)
+        current_line=current_line+find_type_string(current_pokemon)
         #find the distance for each stat form the mean using the mean stats generated from the whole list. 
         stats_distance_mean=find_distance_from_mean(current_pokemon,[71.65514469453376, 82.4782958199357, 76.26045016077171, 74.87540192926045, 73.77331189710611, 70.7596463022508])
         #add each value in the list to the string for the current line.
@@ -131,10 +135,11 @@ def create_pokemon_files():
             current_line=current_line+str(stats_distance_mean[j])+","
         current_line=current_line+str(sum(stats_distance_mean))+","
         #add the generation to the end of the line and write it to the test file if it is divisble by five and otherwise add it to the train file.
-        if index%5==4:
-            test_file.write(current_line)
-        else:
+        current_line=current_line+str(current_pokemon_generation)+"\n"
+        if index%5!=4:
             train_file.write(current_line)
+        elif index%5==4:
+            test_file.write(current_line)
 
     return
 

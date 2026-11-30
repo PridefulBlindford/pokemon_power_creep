@@ -86,25 +86,28 @@ class Pokemon:
         data: the full json representation of the pokemon, uncleaned.
         returns a string representing the generation number.
         """
-
-        #find the first game the pokemon was in
-        pokemon_first_game=data["game_indices"][0]["version"]["name"].lower()
+        pokemon_first_game=""
+        #find the first game the pokemon was in, if the pokemon has a first game.
+        if len(data["game_indices"])>0:
+            pokemon_first_game=data["game_indices"][0]["version"]["name"].lower()
+        else:
+            pokemon_first_game=requests.get(data["forms"][0]["url"]).json()["version_group"]["name"]
         #based on what game this is, return the generation it is in.
-        if pokemon_first_game=="red" or pokemon_first_game=="blue" or pokemon_first_game=="yellow":
+        if pokemon_first_game=="red" or pokemon_first_game=="blue" or pokemon_first_game=="yellow" or pokemon_first_game=="red-blue":
             return "1"
-        elif pokemon_first_game == "gold" or pokemon_first_game == "silver" or pokemon_first_game == "crystal":
+        elif pokemon_first_game == "gold" or pokemon_first_game == "silver" or pokemon_first_game == "crystal" or pokemon_first_game=="gold-silver":
             return "2"
-        elif pokemon_first_game == "ruby" or pokemon_first_game == "sapphire" or pokemon_first_game == "emerald" or pokemon_first_game == "firered" or pokemon_first_game == "leafgreen":
+        elif pokemon_first_game == "ruby" or pokemon_first_game == "sapphire" or pokemon_first_game == "emerald" or pokemon_first_game == "firered" or pokemon_first_game == "leafgreen" or pokemon_first_game=="ruby-sapphire" or pokemon_first_game=="firered-leafgreen":
             return "3"
-        elif pokemon_first_game=="diamond" or pokemon_first_game=="pearl" or pokemon_first_game=="platinum" or pokemon_first_game=="heartgold" or pokemon_first_game=="soulsilver":
+        elif pokemon_first_game=="diamond" or pokemon_first_game=="pearl" or pokemon_first_game=="platinum" or pokemon_first_game=="heartgold" or pokemon_first_game=="soulsilver" or pokemon_first_game=="diamond_pearl" or pokemon_first_game=="heartgold-soulsilver":
             return "4"
-        elif pokemon_first_game=="black" or pokemon_first_game=="white" or pokemon_first_game=="black-2" or pokemon_first_game=="white-2":
+        elif pokemon_first_game=="black" or pokemon_first_game=="white" or pokemon_first_game=="black-2" or pokemon_first_game=="white-2" or pokemon_first_game=="black-white" or pokemon_first_game=="black-2-white-2":
             return "5"
-        elif pokemon_first_game=="x" or pokemon_first_game=="y" or pokemon_first_game=="alpha-sapphire" or pokemon_first_game=="omega-ruby":
+        elif pokemon_first_game=="x" or pokemon_first_game=="y" or pokemon_first_game=="alpha-sapphire" or pokemon_first_game=="omega-ruby" or pokemon_first_game=="x-y" or pokemon_first_game=="omega-ruby-alpha-sapphire":
             return "6"
-        elif pokemon_first_game=="sun" or pokemon_first_game=="moon" or pokemon_first_game=="ultra-sun" or pokemon_first_game=="ultra-moon":
+        elif pokemon_first_game=="sun" or pokemon_first_game=="moon" or pokemon_first_game=="ultra-sun" or pokemon_first_game=="ultra-moon" or pokemon_first_game=="sun-moon" or pokemon_first_game=="ultra-sun-ultra-moon" or pokemon_first_game=="lets-go-pikachu-lets-go-eevee":
             return "7"
-        elif pokemon_first_game=="sword" or pokemon_first_game=="shield" or pokemon_first_game=="legends-arceus":
+        elif pokemon_first_game=="sword" or pokemon_first_game=="shield" or pokemon_first_game=="legends-arceus" or pokemon_first_game=="sword-sheild" or pokemon_first_game=="isle-of-armor" or pokemon_first_game=="the-crown-tundra" or pokemon_first_game=="brilliant-diamond-shining-pearl" or pokemon_first_game=="legends-arceus":
             return "8"
         else:
             return "9"
