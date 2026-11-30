@@ -39,3 +39,8 @@ Nathanael: 11-28-2026 (3hrs)
 -made sure the stats mean worked and added a method to find the difference between the stats and the mean for the stats.
 -created the str method in the pokemon class
 -created and worked on the method to write to the train and test files. 
+Nathanael: 11-30-2026(4 hrs)
+-edited the pokemon file to handle different forms so that the label is made correctly
+-edited the types method in the pokemon_files to reduce the number of api calls
+-debugged the read files methods tand made sure the data is being put into the files correctly.
+-began working on taking in the text files and making a partition object out of them, along with converting continious features into discreet features.
