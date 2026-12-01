@@ -44,3 +44,8 @@ Nathanael: 11-30-2026(4 hrs)
 -edited the types method in the pokemon_files to reduce the number of api calls
 -debugged the read files methods tand made sure the data is being put into the files correctly.
 -began working on taking in the text files and making a partition object out of them, along with converting continious features into discreet features.
+
+Nathanael: 12-1-2026 (5hrs)
+-finished coding the read files method
+-debugged the read files file so that it works correctly
+-started working on the runa anlsyis file for doing the analysis of the data. 
