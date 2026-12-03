@@ -49,3 +49,13 @@ Nathanael: 12-1-2026 (5hrs)
 -finished coding the read files method
 -debugged the read files file so that it works correctly
 -started working on the runa anlsyis file for doing the analysis of the data. 
+
+Nathanael: 12-2-2026 (5 hrs)
+-edited the run analysis file so that it works with different lablesbesides zero and one.
+-added a read test file method so that the switch points from the training data are preserved in the test data
+-debugged the run analysis method
+-began finding results of which ends up being the best feature. 
+Nathanael:12-3-2026(3 hrs)
+-changed the way the abilities were calculated to find the number ofa biltiies instead of the string of the ability
+-added features of the number of abilites, hiegh,weight, and number of moves learned.
+-tested to make sure the new things worked and running the analysis can be done. 

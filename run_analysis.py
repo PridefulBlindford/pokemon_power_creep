@@ -45,8 +45,11 @@ class FeatureModel:
         This helper method classifies one example (Example from the test
         dataset) as -1 or 1 using the given threshold.
         """
-        #find the probability of the feature value for theexample.
-        feature_value_probability=self.probability_dict[example.features[self.feature]]
+        #find the probability of the feature value for theexample, and set equal to zero if the feature value in test does not exist in the training data.
+        feature_value_probability=0
+        if example.features[self.feature] in list(self.probability_dict):
+
+            feature_value_probability=self.probability_dict[example.features[self.feature]]
         #if the probability for the feature value is greater or equal than the threshold value, set the predicted classification as positive and otherwise set the classification as negative. 
         if feature_value_probability>=threshold:
             return 1
@@ -57,10 +60,11 @@ class FeatureModel:
 #main
 def main():
     #create the train and test partitions
-    train_partition=read_files.read_file("pokemon_train.txt")
-    test_partition=read_files.read_file("pokemon_test.txt")
+    train_partition=read_files.read_train_file("pokemon_train.txt")
+    test_partition=read_files.read_test_file("pokemon_test.txt",train_partition)
     #create a list of all of the feature names
     feature_names=list(train_partition.F)
+    
     #create a list for the feature name and its corresponding auc.
     feature_AUCs=[]
     for feature_name in feature_names:
@@ -69,7 +73,8 @@ def main():
         feature_AUCs.append([feature_name,curve_auc])
     feature_AUCs.sort(key=lambda elem:elem[1])
     feature_AUCs.reverse()
-    for i in range(10):
+    for i in range(20):
+        
         print(str(feature_AUCs[i][0])+": "+str(feature_AUCs[i][1]))
 
 #helper functions
@@ -151,11 +156,11 @@ def create_roc(train_partition, test_partition, feature,positive_label_name):
     
 
     # use a for loop to go through each threshold value and create a confusion matrix for the threshold value which classifies all the examples. 
-    for i in range(threshold_values.shape[0]):
-        current_confusion_matrix=create_confusion_matrix(training_feature_model,test_partition,threshold_values[(threshold_values.shape[0]-i-1)])
+    for i in range(len(threshold_values)):
+        current_confusion_matrix=create_confusion_matrix(training_feature_model,test_partition,threshold_values[len(threshold_values)-i-1],positive_label_name)
 #compute the fpr and tpr value based off this confusion matrix and add the result to the fpr and tpr values list.
-        fpr_values.append(FeatureModel.find_fpr(current_confusion_matrix))
-        tpr_values.append(FeatureModel.find_tpr(current_confusion_matrix    ))
+        fpr_values.append(find_fpr(current_confusion_matrix))
+        tpr_values.append(find_tpr(current_confusion_matrix    ))
 
     return [fpr_values,tpr_values]
 

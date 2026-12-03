@@ -25,14 +25,14 @@ class Partition:
 
 #main
 def main():
-    train_partition=read_file("pokemon_train.txt")
-    test_partition=read_file("pokemon_test.txt")
+    train_partition=read_train_file("pokemon_train.txt")
+    test_partition=read_test_file("pokemon_test.txt",train_partition)
     print(train_partition.data[0].features)
     print(test_partition.data[0].features)
 #helper functions
-def read_file(file_name):
+def read_train_file(file_name):
     """
-    this function makes a data text file into a partition object instance
+    this function makes a training data text file into a partition object instance
     file_name: a string representing the name of the data file
     . 
     return a parition object of the data in the file.
@@ -156,5 +156,41 @@ def convert_feature(features,data,labels,feature_index):
     #return the new features and data
     return [features,data]
 
+def read_test_file(file_name,train_partition):
+    """
+    this method reads in a test data file and reads it into a partition object.
+    file_name: a string representing the name of the file
+    train_partition: a instance of the partition object for the training data
+    return a instance of the partition object for the test data.
+    """
+    training_feature_names=list(train_partition.F)
+    test_file=open(file_name,"r")
+    #create a list for the header of the test data
+    header=test_file.readline()[:-1].split(",")[1:-1]
+    #create a nested list of data through reading in the rest of the lines in the file.
+    data=[]
+    labels=[]
+    for line in test_file:
+        current_line=line.split(",")
+        data.append(current_line[1:-1])
+        labels.append(current_line[-1][0])
+
+    #create of examples for the partition object
+    examples=[]
+    #use a for loop to go through each example in the data set, and add the data value if already discreet and otherwise add the value of yes or no based on the switch point to a dicitonary.
+    for example in data:
+        current_example=collections.OrderedDict()
+        for training_feature in training_feature_names:
+            if "<" in training_feature:
+                feature_name=training_feature[:training_feature.index("<")]
+                switchpoint_value=float(training_feature[(training_feature.index("<")+2):])
+                if float(example[header.index(feature_name)])<=switchpoint_value:
+                    current_example[training_feature]="yes"
+                else:
+                    current_example[training_feature]="no"
+            else:
+                current_example[training_feature]=example[header.index(training_feature)]
+        examples.append(Example(current_example,labels[data.index(example)]))
+    return Partition(examples,train_partition.F)
 if __name__ == "__main__":
     main()

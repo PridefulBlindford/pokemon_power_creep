@@ -19,6 +19,9 @@ class Pokemon:
         self.bst = self.hp + self.attack + self.defense + self.special_attack + self.special_defense + self.speed
         self.usable_stats = self.bst - min(self.attack, self.special_attack)
         self.attacking_diff = abs(self.attack - self.special_attack)
+        self.height=data_json["height"]
+        self.weight=data_json["weight"]
+        self.num_moves_learned=len(data_json["moves"])
 
         # store variables related to abilities
         self.ability1, self.ability2, self.ability_hidden = self.__find_abilities(data_json)
@@ -65,7 +68,6 @@ class Pokemon:
                 print("something bad pls help")
 
         return (ability1, ability2, ability_hidden)
-
     def __find_types(self, data):
         """
         this finds and returns the types of the pokemon
@@ -118,7 +120,7 @@ class Pokemon:
         returns: string json representation of the pokemon
         """
         # TODO implement json returning for file storage
-        return str(self.usable_stats)+","+str(self.ability1)+","+str(self.ability2)+","+str(self.ability_hidden)+","+str(self.bst)+","+str(self.hp)+","+str(self.attack)+","+str(self.defense)+","+str(self.special_attack)+","+str(self.special_defense)+","+str(self.speed)+","+str(self.attacking_diff)+","+str(self.primary_type)+","+str(self.secondary_type)+","+self.gen
+        return str(self.usable_stats)+","+str(self.bst)+","+str(self.hp)+","+str(self.attack)+","+str(self.defense)+","+str(self.special_attack)+","+str(self.special_defense)+","+str(self.speed)+","+str(self.attacking_diff)+","+str(self.num_abilities)+","+str(self.height)+","+str(self.weight)+","+str(self.num_moves_learned)+","+str(self.ability1)+","+str(self.ability2)+","+str(self.ability_hidden)+","+str(self.primary_type)+","+str(self.secondary_type)+","+self.gen
 
 #helper methods
 def signature_ability(name):
