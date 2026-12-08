@@ -4,13 +4,14 @@ Date: 11/30/2026
 this takes in the names of the training and test data sets and turns them into parititon and example objects
 """
 import collections
+#classes
 class Example:
 
     def __init__(self, features, label):
         """Helper class (like a struct) that stores info about each example."""
         # dictionary. key=feature name: value=feature value for this example
         self.features = features
-        self.label = label # in {-1, 1}
+        self.label = label
 
 class Partition:
 
@@ -23,6 +24,122 @@ class Partition:
         # dictionary. key=feature name: value=list of possible values
         self.F = F
 
+
+    def find_entropy(self,example_list):
+        """
+        this finds the entropy of a list of examples
+        self: the variables created in the constructor of the partition class
+        example_list: the list of examples that is being used to find entropy
+        return the value of the entropy. 
+        """
+#create a dictionary of the counts of each label class in the example list using the find class counts method. 
+        class_counts=self.find_class_counts(example_list)        
+        #create a list for the probability of each label class in the list of examples. 
+        class_probs_list=[]
+        #use a for loop to go through each key in the class counts dictioniary. 
+        for key in class_counts:
+            #for each key in the dictionary, add the class label  to the class prob list by dividing the class counts by the length of the list of examples. probability 
+            class_probs_list.append((class_counts[key]/len(example_list)))
+        #create a variable for the total entropy value to be returned. 
+        entropy=0
+        #use a for loop to go through each of the class prob values, and add the probability value times negative one times the log 2 of the value to the total entropy value. 
+        for i in range(len(class_probs_list)):
+            entropy=entropy+class_probs_list[i]*-1*math.log2(class_probs_list[i])
+        return entropy
+
+    def find_class_counts(self,example_list):
+        """
+        find the counts of each label class in the example list. 
+        self: the variables created in the partition class construcotr. 
+        example_list: a list of all of the examples. 
+        returns a dictionary where each key is a label class and each value is the number of examples that have that label class. 
+        """
+        #create a dictionary of class counts to be returned. 
+        class_counts={}
+        #for each example, if the label of theexample is not already a key in the dicitonary add it and then add one to the key of the label value for every example. 
+        for i in range(len(example_list)):
+            if not example_list[i].label in list(class_counts):
+                class_counts[example_list[i].label]=0
+            class_counts[example_list[i].label]=class_counts[example_list[i].label]+1
+        return class_counts
+
+    def best_feature(self):
+        """
+        this finds the best feature using information gain
+        self: the variables created in the partition class's constructor
+        returns a string of the best feature. 
+        """
+        #create a list of the values of information gain for each feature in the data, along with the entropy of all of the data. 
+        info_gain_values=[]
+        main_entropy=self.find_entropy(self.data)
+        
+        print("Info Gain:")
+        #use a for loop to go through each feature in the data. 
+        for key in self.F:
+            #create a dictionary of the  lists of example that each value for the given feature. 
+            feature_value_dict=self.create_feature_value_dict(key)
+            #create a value for the condtional entropy of the feature. 
+            conditional_entropy=0
+            #use a for loop to go through each value of the feature using the feature value dictionary created. 
+            for value_key in feature_value_dict:
+                #add the value of the condtional entropy by dividing the length of the example list and dividng by the numberof examples and multiplying that by the entropy of the examples that have the feature value. 
+                conditional_entropy=conditional_entropy+(len(feature_value_dict[value_key])/self.n)*self.find_entropy(feature_value_dict[value_key])
+            #subtract the condtional entropy value found from the main entropy value to find the information gained for this feature and print it out before adding it to the info gained values list. 
+            info_gained_value=main_entropy-conditional_entropy
+            print(key+", "+str(info_gained_value))
+            info_gain_values.append(info_gained_value)
+        #find the max in the values list and return the feature it is connected to as the best feature. 
+        return list(self.F)[info_gain_values.index(max(info_gain_values))]
+
+    def create_feature_value_dict(self,feature_name):
+        """
+        this creates the list of examples for each value for the given feature
+        self: variables that were created in the parititon's class constructor. 
+        feature_name: a string representing the name of the feature to be used
+        retruns a dcitonary that holds a list of examples for each value for the given feature. 
+        """
+        #create a feature value dictionary to be returned. 
+        feature_value_dict={}
+        feature_value_dict={}
+        #use a for loop to go through each value of the feature and add it as a key in the dictionary. 
+        for i in range(len(self.F[feature_name])):
+            feature_value_dict[self.F[feature_name][i]]=[]
+        #for each example in the data, find the value of the given feature andd add it to the list for the key of the given feature value. 
+        for i in range(len(self.data)):
+            feature_value_dict[self.data[i].features[feature_name]].append(self.data[i])
+        return feature_value_dict
+
+    def best_feature_classification (self):
+        """
+        this finds the best feature using classification accuracy 
+        self: the variables created in the partition class. 
+        returns a string of the best feature. 
+        """
+#create a list of the classification accuracy values for each feature. 
+        classification_accuracy_values=[]
+        print("Classification Accuracy:")
+        #use a for loop to go through each feature of the data. 
+        for key in self.F:
+            #use the create feature value dictionary method to create the dictionary. 
+            feature_value_dict=self.create_feature_value_dict(key)
+            #create a vairable for the amount of examples that are in the mjaority class. 
+            num_majority_class=0
+            #go through the values of the given features using  a for loop
+            for value_key in feature_value_dict:
+                #create the counts of the classes for the feature value. 
+                class_counts=self.find_class_counts(feature_value_dict[value_key])
+                #if there is no values in the class counts, continue the for loop. 
+                if len(class_counts)==0:
+                    continue
+                #find the max of the values of the class counts and add it to the total of the majority classes for the feautre. 
+                majority_class=max(list(class_counts.values()))
+                num_majority_class=num_majority_class+majority_class
+            #divide the number of the majority class by the total number of examples and add  that to the class accuracy values 
+            class_accuracy_value=num_majority_class/self.n
+            print(key+", "+str(class_accuracy_value))
+            classification_accuracy_values.append(class_accuracy_value)
+        #find the feature  that corresponds the the maximum value. 
+        return list(self.F)[classification_accuracy_values.index(max(classification_accuracy_values))]
 #main
 def main():
     train_partition=read_train_file("pokemon_train.txt")

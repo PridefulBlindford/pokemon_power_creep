@@ -68,7 +68,7 @@ def main():
     #create a list for the feature name and its corresponding auc.
     feature_AUCs=[]
     for feature_name in feature_names:
-        current_curve=create_roc(train_partition,test_partition,feature_name,"1")        
+    current_curve=create_roc(train_partition,test_partition,feature_name,"8")        
         curve_auc=find_auc(current_curve[0],current_curve[1])
         feature_AUCs.append([feature_name,curve_auc])
     feature_AUCs.sort(key=lambda elem:elem[1])
