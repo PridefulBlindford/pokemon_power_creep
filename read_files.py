@@ -1,9 +1,10 @@
 """
-Author(s): Nathanael Ogden
+Author(s): Nathanael Ogden, Xander Dickens
 Date: 11/30/2026
 this takes in the names of the training and test data sets and turns them into parititon and example objects
 """
 import collections
+import math
 #classes
 class Example:
 
@@ -24,45 +25,6 @@ class Partition:
         # dictionary. key=feature name: value=list of possible values
         self.F = F
 
-
-    def find_entropy(self,example_list):
-        """
-        this finds the entropy of a list of examples
-        self: the variables created in the constructor of the partition class
-        example_list: the list of examples that is being used to find entropy
-        return the value of the entropy. 
-        """
-#create a dictionary of the counts of each label class in the example list using the find class counts method. 
-        class_counts=self.find_class_counts(example_list)        
-        #create a list for the probability of each label class in the list of examples. 
-        class_probs_list=[]
-        #use a for loop to go through each key in the class counts dictioniary. 
-        for key in class_counts:
-            #for each key in the dictionary, add the class label  to the class prob list by dividing the class counts by the length of the list of examples. probability 
-            class_probs_list.append((class_counts[key]/len(example_list)))
-        #create a variable for the total entropy value to be returned. 
-        entropy=0
-        #use a for loop to go through each of the class prob values, and add the probability value times negative one times the log 2 of the value to the total entropy value. 
-        for i in range(len(class_probs_list)):
-            entropy=entropy+class_probs_list[i]*-1*math.log2(class_probs_list[i])
-        return entropy
-
-    def find_class_counts(self,example_list):
-        """
-        find the counts of each label class in the example list. 
-        self: the variables created in the partition class construcotr. 
-        example_list: a list of all of the examples. 
-        returns a dictionary where each key is a label class and each value is the number of examples that have that label class. 
-        """
-        #create a dictionary of class counts to be returned. 
-        class_counts={}
-        #for each example, if the label of theexample is not already a key in the dicitonary add it and then add one to the key of the label value for every example. 
-        for i in range(len(example_list)):
-            if not example_list[i].label in list(class_counts):
-                class_counts[example_list[i].label]=0
-            class_counts[example_list[i].label]=class_counts[example_list[i].label]+1
-        return class_counts
-
     def best_feature(self):
         """
         this finds the best feature using information gain
@@ -71,7 +33,7 @@ class Partition:
         """
         #create a list of the values of information gain for each feature in the data, along with the entropy of all of the data. 
         info_gain_values=[]
-        main_entropy=self.find_entropy(self.data)
+        main_entropy=find_entropy(self.data)
         
         print("Info Gain:")
         #use a for loop to go through each feature in the data. 
@@ -83,7 +45,7 @@ class Partition:
             #use a for loop to go through each value of the feature using the feature value dictionary created. 
             for value_key in feature_value_dict:
                 #add the value of the condtional entropy by dividing the length of the example list and dividng by the numberof examples and multiplying that by the entropy of the examples that have the feature value. 
-                conditional_entropy=conditional_entropy+(len(feature_value_dict[value_key])/self.n)*self.find_entropy(feature_value_dict[value_key])
+                conditional_entropy=conditional_entropy+(len(feature_value_dict[value_key])/self.n)*find_entropy(feature_value_dict[value_key])
             #subtract the condtional entropy value found from the main entropy value to find the information gained for this feature and print it out before adding it to the info gained values list. 
             info_gained_value=main_entropy-conditional_entropy
             print(key+", "+str(info_gained_value))
@@ -115,7 +77,7 @@ class Partition:
         self: the variables created in the partition class. 
         returns a string of the best feature. 
         """
-#create a list of the classification accuracy values for each feature. 
+        #create a list of the classification accuracy values for each feature. 
         classification_accuracy_values=[]
         print("Classification Accuracy:")
         #use a for loop to go through each feature of the data. 
@@ -127,7 +89,7 @@ class Partition:
             #go through the values of the given features using  a for loop
             for value_key in feature_value_dict:
                 #create the counts of the classes for the feature value. 
-                class_counts=self.find_class_counts(feature_value_dict[value_key])
+                class_counts=find_class_counts(feature_value_dict[value_key])
                 #if there is no values in the class counts, continue the for loop. 
                 if len(class_counts)==0:
                     continue
@@ -146,12 +108,34 @@ def main():
     test_partition=read_test_file("pokemon_test.txt",train_partition)
     print(train_partition.data[0].features)
     print(test_partition.data[0].features)
+
 #helper functions
+def find_entropy(example_list):
+    """
+    this finds the entropy of a list of examples
+    self: the variables created in the constructor of the partition class
+    example_list: the list of examples that is being used to find entropy
+    return the value of the entropy. 
+    """
+    #create a dictionary of the counts of each label class in the example list using the find class counts method. 
+    class_counts=find_class_counts(example_list)        
+    #create a list for the probability of each label class in the list of examples. 
+    class_probs_list=[]
+    #use a for loop to go through each key in the class counts dictioniary. 
+    for key in class_counts:
+        #for each key in the dictionary, add the class label  to the class prob list by dividing the class counts by the length of the list of examples. probability 
+        class_probs_list.append((class_counts[key]/len(example_list)))
+    #create a variable for the total entropy value to be returned. 
+    entropy=0
+    #use a for loop to go through each of the class prob values, and add the probability value times negative one times the log 2 of the value to the total entropy value. 
+    for i in range(len(class_probs_list)):
+        entropy -= class_probs_list[i]*math.log2(class_probs_list[i])
+    return entropy
+
 def read_train_file(file_name):
     """
     this function makes a training data text file into a partition object instance
     file_name: a string representing the name of the data file
-    . 
     return a parition object of the data in the file.
     """
     data_file=open(file_name,"r")
@@ -160,13 +144,11 @@ def read_train_file(file_name):
     #read the first line which is equal to header and split it to turn it into a list of intial features
     features=data_file.readline()[:-1].split(",")[1:-1]
     
-    #create a nested list for the data
     data=[]
     labels=[]
-    #for the rest of the lines, use a for loop to split up the string and add the data to the data matrix and the label to the labels list.. 
+    #for the rest of the lines, use a for loop to split up the string and add the data to the data matrix and the label to the labels list.
     for line in data_file:
         line=line.split(",")
-        
         data.append(line[1:-1])
         labels.append(line[-1][0])
     digits=["-","0","1","2","3","4","5","6","7","8","9"]
@@ -200,13 +182,28 @@ def read_train_file(file_name):
                 f[features[m]].append(data[k][m])
             current_example[features[m]]=data[k][m]
         examples.append(Example(current_example,labels[k]))
-#return a partition object
+    #return a partition object
     return Partition(examples,f)    
 
+def find_class_counts(example_list):
+        """
+        find the counts of each label class in the example list. 
+        self: the variables created in the partition class construcotr. 
+        example_list: a list of all of the examples. 
+        returns a dictionary where each key is a label class and each value is the number of examples that have that label class. 
+        """
+        #create a dictionary of class counts to be returned. 
+        class_counts={}
+        #for each example, if the label of theexample is not already a key in the dicitonary add it and then add one to the key of the label value for every example. 
+        for i in range(len(example_list)):
+            if not example_list[i].label in list(class_counts):
+                class_counts[example_list[i].label]=0
+            class_counts[example_list[i].label]=class_counts[example_list[i].label]+1
+        return class_counts
 
 def convert_feature(features,data,labels,feature_index):
     """
-    this converts a  continuous feature into a discreet features
+    this converts a continuous feature into discrete feature
     features: a list containg the current feature names
     data: a nested list of the data in the file
     labels: a list for the label of each example.
@@ -222,7 +219,6 @@ def convert_feature(features,data,labels,feature_index):
     #sort the examples based off the feature. 
     feature_label_list.sort(key=lambda elem:elem[0])
     
-
     #merge the examples that have the same feature values together. 
     current_example=feature_label_list[0]
     
@@ -230,11 +226,8 @@ def convert_feature(features,data,labels,feature_index):
     #use a while loop to go through the examples, moving on the pointer i if the two near values do not have the same value for the features and otherwise, deleting the enxt example and either keeping or updating the label of the current example. 
     while i<len(feature_label_list):
         if current_example[0]==feature_label_list[i][0]:
-            
             if current_example[1]==feature_label_list[i][1]:
-
                 del feature_label_list[i]
-                
             else:
                 current_example[1]="none"
                 del feature_label_list[i]
@@ -242,7 +235,7 @@ def convert_feature(features,data,labels,feature_index):
             current_example=feature_label_list[i]
             i=i+1
     
-    #tthen, go through the new feature label list to find the switch points for the discreet features.
+    #then go through the new feature label list to find the switch points for the discreet features.
     switch_points=[]
     for j in range(len(feature_label_list)-1):
         if feature_label_list[j][1]!=feature_label_list[j+1][1]:
@@ -255,21 +248,14 @@ def convert_feature(features,data,labels,feature_index):
         features.append(new_feature_name)
     
     #then, for each example, add the new feature values to the end of the example 
-    
-    
     for m in range(len(data)):
         for n in range(len(switch_points)):
             if float(data[m][feature_index])<=switch_points[n]:
-                
                 data[m].append("yes")
                 
             else:
                 data[m].append("no")
         
-        
-        
-        
-    
     #return the new features and data
     return [features,data]
 
