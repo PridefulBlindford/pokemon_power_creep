@@ -30,9 +30,9 @@ class FeatureModel:
         #for each example in the data, find the key that aligns with the feature value in the example and add one to the number of examples and if the label is positive, add one to the number of positive examples.
         for example in self.partition.data:
             num_examples_list=self.probability_dict[example.features[feature]]
-            num_examples_list[1]=num_examples_list[1]+1
+            num_examples_list[1]+=1
             if example.label==positive_label_name:
-                num_examples_list[0]=num_examples_list[0]+1
+                num_examples_list[0]+=1
         #finally, for each key in the probability dictionary, take the list as a variable and divide the first index by the second index to get the rate of positive example for the feautre value.
         for key in feature_value_list:
             num_examples_list=self.probability_dict[key]
@@ -93,21 +93,21 @@ def create_conf(feature_model,partition,threshold,positive_label_name):
     num_tn=0
     num_fp=0
     num_fn=0
+    
     #go through all the examples in the partition object  and use the classify method to predict the classification for each example. 
-    for i in range(len(partition.data)):
-        predicted_classification=feature_model.classify(partition.data[i],threshold)
-        #if the predicted label is -1, check to see if the actual label is also -1 and if so add 1 to true negative and otherwise add 1 to false negative. 
-        if predicted_classification==-1:
-            if partition.data[i].label!=positive_label_name:
+    for example in partition.data:
+        predict=feature_model.classify(example,threshold)
+        if predict==-1:
+            if example.label!=positive_label_name:
                 num_tn+=1
-            #if the label is predicted to be 1, if the actual able is 1 add one to the true positive value and otherwise add one to the false positive value. 
             else:
                 num_fn+=1
         else:
-            if partition.data[i].label==positive_label_name:
+            if example.label==positive_label_name:
                 num_tp+=1
             else:
                 num_fp+=1
+    
     #return a list that has the format of the confusion matrix.
     return [[num_tn,num_fp],[num_fn,num_tp]]
 
@@ -118,7 +118,7 @@ def find_tpr(conf):
         returns the value for the tpr by finding the total positive examples and then divides the true positives by that value.
     """
     num_pos=conf[1][0]+conf[1][1]
-    return conf[1][1]/num_pos
+    return conf[1][1]/num_pos if num_pos > 0 else 0.0
 
 def find_fpr(conf):
     """
@@ -127,7 +127,7 @@ def find_fpr(conf):
         returns a float representing the fpr by finding the values that have a negative label then divides the false positive labels by that value. 
     """
     num_neg=conf[0][0]+conf[0][1]
-    return conf[0][1]/num_neg
+    return conf[0][1]/num_neg if num_neg > 0 else 0.0
     
 def create_roc(train_partition, test_partition, feature,positive_label_name):
     """
@@ -165,29 +165,18 @@ def find_auc(fpr_values,tpr_values):
     tpr_values: a list containing the true positive rate, or tpr, values.
     returns a float that represents the total area under the given curve. 
     """
+    if len(fpr_values) != len(tpr_values) or len(fpr_values) < 2:
+        return 0
     #create a variable for the total auc to be returned, along with setting the current fpr and tpr both to 0. 
     total_auc=0
-    current_fpr=0
-    current_tpr=0
-    #use a for loop to go through all the fpr values and check to see if the fpr value has changed. 
-    for val in fpr_values:
-        #if the fpr has changed, check to see if the tpr value has also changed to see what type of computation needs to be done. 
-        if val!=current_fpr:
-            if tpr_values==current_tpr:
-                #if the tpr value is the same, then compute using the area of the square given the distance from the fpr value in the variable to the current fpr value being indexed in the list times the tpr value, then add it to the total and set the current fpr and tpr value to the current list index in the lists. 
-                total_auc=total_auc+((val-current_fpr)*current_tpr)
-                current_fpr=val
-                current_tpr=val
-            else:
-                #otherwise, computer the area of a trapezoid by finding the total of the tpr value variable and the list index for the tpr values times the distance form the fpr value variable to the fpr values list index times 0.5, and add that total to the total auc before setting the fpr and tpr value variable to the current index in the list. 
-                added_auc=val+current_tpr
-                added_auc=added_auc*(val-current_fpr)
-                added_auc=added_auc*0.5
-                total_auc=total_auc+added_auc
-                current_tpr=val
-                current_fpr=val
-        #even if the fpr value has not changed, reset the current tpr variable to the tpr value in the list in case the fpr value has not changed but the tpr value has. 
-        current_tpr=val
+    # sort the tpr and fpr values while maintaining pairing
+    points = sorted(zip(fpr_values, tpr_values))
+    for i in range(len(points) - 1):
+        fpr1, tpr1 = points[i]
+        fpr2, tpr2 = points[i + 1]
+        
+        # difference in fpr times average tpr
+        total_auc += (fpr2 - fpr1) * (tpr1 + tpr2) * 0.5
 
     #return the total auc variable. 
     return total_auc

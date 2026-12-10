@@ -5,6 +5,41 @@ this file has the Pokemon class object that is used to store api data
 """
 import requests
 
+game_gen = {
+    "red-blue": "1",
+    "yellow": "1",
+    "red-green-japan": "1",
+    "blue-japan": "1",
+    "gold-silver": "2",
+    "crystal": "2",
+    "ruby-sapphire": "3",
+    "emerald": "3",
+    "firered-leafgreen": "3",
+    "colosseum": "3",
+    "xd": "3",
+    "diamond-pearl": "4",
+    "platinum": "4",
+    "heartgold-soulsilver": "4",
+    "black-white": "5",
+    "black-2-white-2": "5",
+    "x-y": "6",
+    "omega-ruby-alpha-sapphire": "6",
+    "sun-moon": "7",
+    "ultra-sun-ultra-moon": "7",
+    "lets-go-pikachu-lets-go-eevee": "7",
+    "sword-shield": "8",
+    "the-isle-of-armor": "8",
+    "the-crown-tundra": "8",
+    "brilliant-diamond-shining-pearl": "8",
+    "legends-arceus": "8",
+    "scarlet-violet": "9",
+    "the-teal-mask": "9",
+    "the-indigo-disk": "9",
+    "legends-za": "9",
+    "mega-dimension": "9",
+    "champions": "9",
+}
+
 class Pokemon:
     def __init__(self, index):
         """
@@ -64,10 +99,9 @@ class Pokemon:
                 ability2 = ability["ability"]["name"]
             elif ability["slot"] == 3:
                 ability_hidden = ability["ability"]["name"]
-            else:
-                print("something bad pls help")
 
         return (ability1, ability2, ability_hidden)
+
     def __find_types(self, data):
         """
         this finds and returns the types of the pokemon
@@ -94,25 +128,9 @@ class Pokemon:
             pokemon_first_game=data["game_indices"][0]["version"]["name"].lower()
         else:
             pokemon_first_game=requests.get(data["forms"][0]["url"]).json()["version_group"]["name"]
-        #based on what game this is, return the generation it is in.
-        if pokemon_first_game=="red" or pokemon_first_game=="blue" or pokemon_first_game=="yellow" or pokemon_first_game=="red-blue":
-            return "1"
-        elif pokemon_first_game == "gold" or pokemon_first_game == "silver" or pokemon_first_game == "crystal" or pokemon_first_game=="gold-silver":
-            return "2"
-        elif pokemon_first_game == "ruby" or pokemon_first_game == "sapphire" or pokemon_first_game == "emerald" or pokemon_first_game == "firered" or pokemon_first_game == "leafgreen" or pokemon_first_game=="ruby-sapphire" or pokemon_first_game=="firered-leafgreen":
-            return "3"
-        elif pokemon_first_game=="diamond" or pokemon_first_game=="pearl" or pokemon_first_game=="platinum" or pokemon_first_game=="heartgold" or pokemon_first_game=="soulsilver" or pokemon_first_game=="diamond_pearl" or pokemon_first_game=="heartgold-soulsilver":
-            return "4"
-        elif pokemon_first_game=="black" or pokemon_first_game=="white" or pokemon_first_game=="black-2" or pokemon_first_game=="white-2" or pokemon_first_game=="black-white" or pokemon_first_game=="black-2-white-2":
-            return "5"
-        elif pokemon_first_game=="x" or pokemon_first_game=="y" or pokemon_first_game=="alpha-sapphire" or pokemon_first_game=="omega-ruby" or pokemon_first_game=="x-y" or pokemon_first_game=="omega-ruby-alpha-sapphire":
-            return "6"
-        elif pokemon_first_game=="sun" or pokemon_first_game=="moon" or pokemon_first_game=="ultra-sun" or pokemon_first_game=="ultra-moon" or pokemon_first_game=="sun-moon" or pokemon_first_game=="ultra-sun-ultra-moon" or pokemon_first_game=="lets-go-pikachu-lets-go-eevee":
-            return "7"
-        elif pokemon_first_game=="sword" or pokemon_first_game=="shield" or pokemon_first_game=="legends-arceus" or pokemon_first_game=="sword-sheild" or pokemon_first_game=="isle-of-armor" or pokemon_first_game=="the-crown-tundra" or pokemon_first_game=="brilliant-diamond-shining-pearl" or pokemon_first_game=="legends-arceus":
-            return "8"
-        else:
-            return "9"
+        
+        if pokemon_first_game in game_gen:
+            return game_gen[pokemon_first_game]
 
     def __str__(self):
         """

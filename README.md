@@ -2,33 +2,34 @@
 Nathanael: 11-10-26 (2 hrs)
 -set up repository on personal computer
 -did initial run of figuring out how to use api to get initial results
+
 Nathanael: 11-12-26 (3 hrs)
 -created file for creating the features and labels into the file
 -made a method for getting the label for an example
-<<<<<<< HEAD
 -created a method for finding the feature that was hypothesized to be the most important for a given example. 
 
-Nathanael: 11-13-26(4hrs)
-
+Nathanael: 11-13-26 (4hrs)
 -created methods for getting features
 -tested to make sure these method works
-
 -set up the ability to create the data sets.
-=======
 -created a method for finding the feature that was hypothesized to be the most important for a given example. -
+
 Xander & Nathanael: 11-18-26 (1 hr)
 -Planning structure of data collection
 -Making code more readable for human eyes without becoming tedious for the screen reader
 -Getting on the github repository
 -Check edge cases on pokemon generation identification
+
 Xander: 11-22-26 (2 hrs)
 -Going through api pokemon storage to understand structure
 -Creating list of keywords to drop when creating dataset
 -Build make_form_list function
-Nathanael: 11-26-2026(2 hrs)
+
+Nathanael: 11-26-2026 (2 hrs)
 -went through api  to figure out how Ids work for altenrate forms
 -updated the stat means to account for altenrate forms
 -began making the function to create the files of the data sets. 
+
 Xander: 11-27-26 (2 hrs)
 -Refactor pokemon builder to minimize API calls
 -Restructure code to be object oriented
@@ -39,7 +40,12 @@ Nathanael: 11-28-2026 (3hrs)
 -made sure the stats mean worked and added a method to find the difference between the stats and the mean for the stats.
 -created the str method in the pokemon class
 -created and worked on the method to write to the train and test files. 
-Nathanael: 11-30-2026(4 hrs)
+
+Xander: 11-29-2026 (2 hrs)
+- Reduce redundant api falls
+- Refactor Pokemon class to be more similar to Example class
+
+Nathanael: 11-30-2026 (4 hrs)
 -edited the pokemon file to handle different forms so that the label is made correctly
 -edited the types method in the pokemon_files to reduce the number of api calls
 -debugged the read files methods tand made sure the data is being put into the files correctly.
@@ -55,7 +61,13 @@ Nathanael: 12-2-2026 (5 hrs)
 -added a read test file method so that the switch points from the training data are preserved in the test data
 -debugged the run analysis method
 -began finding results of which ends up being the best feature. 
-Nathanael:12-3-2026(3 hrs)
+
+Nathanael: 12-3-2026(3 hrs)
 -changed the way the abilities were calculated to find the number ofa biltiies instead of the string of the ability
 -added features of the number of abilites, hiegh,weight, and number of moves learned.
 -tested to make sure the new things worked and running the analysis can be done. 
+
+Xander: 12/8/26 (4 hrs)
+- Work on presentation
+- Optimize run_analysis and read_files
+- Work on information gain

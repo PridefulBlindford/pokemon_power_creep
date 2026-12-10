@@ -5,9 +5,9 @@ this takes in the names of the training and test data sets and turns them into p
 """
 import collections
 import math
+
 #classes
 class Example:
-
     def __init__(self, features, label):
         """Helper class (like a struct) that stores info about each example."""
         # dictionary. key=feature name: value=feature value for this example
@@ -15,7 +15,6 @@ class Example:
         self.label = label
 
 class Partition:
-
     def __init__(self, data, F):
         """Store information about a dataset"""
         # list of Examples
@@ -62,46 +61,52 @@ class Partition:
         """
         #create a feature value dictionary to be returned. 
         feature_value_dict={}
-        feature_value_dict={}
+        
         #use a for loop to go through each value of the feature and add it as a key in the dictionary. 
-        for i in range(len(self.F[feature_name])):
-            feature_value_dict[self.F[feature_name][i]]=[]
-        #for each example in the data, find the value of the given feature andd add it to the list for the key of the given feature value. 
-        for i in range(len(self.data)):
-            feature_value_dict[self.data[i].features[feature_name]].append(self.data[i])
+        for feat in self.F[feature_name]:
+            feature_value_dict[feat]=[]
+        
+        #for each example in the data, find the value of the given feature and add it to the list for the key of the given feature value. 
+        for example in self.data:
+            feature_value_dict[example.features[feature_name]].append(example)
         return feature_value_dict
 
-    def best_feature_classification (self):
+    def best_feature_classification(self):
         """
         this finds the best feature using classification accuracy 
         self: the variables created in the partition class. 
         returns a string of the best feature. 
         """
         #create a list of the classification accuracy values for each feature. 
-        classification_accuracy_values=[]
+        best_name = ""
+        best_acc = -1
+
         print("Classification Accuracy:")
         #use a for loop to go through each feature of the data. 
         for key in self.F:
             #use the create feature value dictionary method to create the dictionary. 
             feature_value_dict=self.create_feature_value_dict(key)
-            #create a vairable for the amount of examples that are in the mjaority class. 
             num_majority_class=0
-            #go through the values of the given features using  a for loop
-            for value_key in feature_value_dict:
-                #create the counts of the classes for the feature value. 
-                class_counts=find_class_counts(feature_value_dict[value_key])
+
+            #go through the values of the given features using a for loop
+            for example in feature_value_dict.values():
                 #if there is no values in the class counts, continue the for loop. 
-                if len(class_counts)==0:
+                if not example:
                     continue
-                #find the max of the values of the class counts and add it to the total of the majority classes for the feautre. 
-                majority_class=max(list(class_counts.values()))
-                num_majority_class=num_majority_class+majority_class
+
+                class_counts = find_class_counts(example)
+                num_majority_class += max(class_counts.values())
             #divide the number of the majority class by the total number of examples and add  that to the class accuracy values 
             class_accuracy_value=num_majority_class/self.n
             print(key+", "+str(class_accuracy_value))
-            classification_accuracy_values.append(class_accuracy_value)
+
+            # check if it's above the current best
+            if class_accuracy_value > best_acc:
+                best_acc = class_accuracy_value
+                best_name = key
         #find the feature  that corresponds the the maximum value. 
-        return list(self.F)[classification_accuracy_values.index(max(classification_accuracy_values))]
+        return best_name
+
 #main
 def main():
     train_partition=read_train_file("pokemon_train.txt")
@@ -118,18 +123,14 @@ def find_entropy(example_list):
     return the value of the entropy. 
     """
     #create a dictionary of the counts of each label class in the example list using the find class counts method. 
-    class_counts=find_class_counts(example_list)        
-    #create a list for the probability of each label class in the list of examples. 
-    class_probs_list=[]
-    #use a for loop to go through each key in the class counts dictioniary. 
-    for key in class_counts:
-        #for each key in the dictionary, add the class label  to the class prob list by dividing the class counts by the length of the list of examples. probability 
-        class_probs_list.append((class_counts[key]/len(example_list)))
-    #create a variable for the total entropy value to be returned. 
+    class_counts=find_class_counts(example_list) 
     entropy=0
-    #use a for loop to go through each of the class prob values, and add the probability value times negative one times the log 2 of the value to the total entropy value. 
-    for i in range(len(class_probs_list)):
-        entropy -= class_probs_list[i]*math.log2(class_probs_list[i])
+    
+    #use a for loop to update entropy for each class
+    for key in class_counts.values():
+        probability = key / len(example_list)
+        entropy -= probability*math.log2(probability)
+    
     return entropy
 
 def read_train_file(file_name):
@@ -186,20 +187,21 @@ def read_train_file(file_name):
     return Partition(examples,f)    
 
 def find_class_counts(example_list):
-        """
-        find the counts of each label class in the example list. 
-        self: the variables created in the partition class construcotr. 
-        example_list: a list of all of the examples. 
-        returns a dictionary where each key is a label class and each value is the number of examples that have that label class. 
-        """
-        #create a dictionary of class counts to be returned. 
-        class_counts={}
-        #for each example, if the label of theexample is not already a key in the dicitonary add it and then add one to the key of the label value for every example. 
-        for i in range(len(example_list)):
-            if not example_list[i].label in list(class_counts):
-                class_counts[example_list[i].label]=0
-            class_counts[example_list[i].label]=class_counts[example_list[i].label]+1
-        return class_counts
+    """
+    find the counts of each label class in the example list. 
+    self: the variables created in the partition class construcotr. 
+    example_list: a list of all of the examples. 
+    returns a dictionary where each key is a label class and each value is the number of examples that have that label class. 
+    """
+    #create a dictionary of class counts to be returned. 
+    class_counts={}
+    #for each example, if the label of the example is not already a key in the dicitonary add it and then add one to the key of the label value for every example. 
+    for example in example_list:
+        if not example.label in list(class_counts):
+            class_counts[example.label]=0
+        class_counts[example.label]+=1
+    
+    return class_counts
 
 def convert_feature(features,data,labels,feature_index):
     """
