@@ -7,6 +7,7 @@ import requests
 
 game_gen = {
     "red-blue": 1,
+    "red-green-japan": 1,
     "red": 1,
     "blue": 1,
     "yellow": 1,
@@ -46,6 +47,7 @@ game_gen = {
     "ultra-sun-ultra-moon": 7,
     "ultra-sun": 7,
     "ultra-moon": 7,
+    "lets-go-pikachu-lets-go-eevee": 7,
     "sword-shield": 8,
     "sword": 8,
     "shield": 8,
@@ -149,6 +151,7 @@ class Pokemon:
         
         if pokemon_first_game in game_gen:
             return game_gen[pokemon_first_game]
+        print("Unknown group " + str(pokemon_first_game))
         return 9
 
     def __str__(self):
@@ -157,7 +160,7 @@ class Pokemon:
         returns: string json representation of the pokemon
         """
         # TODO implement json returning for file storage
-        return str(self.usable_stats)+","+str(self.bst)+","+str(self.hp)+","+str(self.attack)+","+str(self.defense)+","+str(self.special_attack)+","+str(self.special_defense)+","+str(self.speed)+","+str(self.attacking_diff)+","+str(self.num_abilities)+","+str(self.height)+","+str(self.weight)+","+str(self.num_moves_learned)+","+str(self.ability1)+","+str(self.ability2)+","+str(self.ability_hidden)+","+str(self.primary_type)+","+str(self.secondary_type)+","+self.gen
+        return str(self.usable_stats)+","+str(self.bst)+","+str(self.hp)+","+str(self.attack)+","+str(self.defense)+","+str(self.special_attack)+","+str(self.special_defense)+","+str(self.speed)+","+str(self.attacking_diff)+","+str(self.num_abilities)+","+str(self.height)+","+str(self.weight)+","+str(self.num_moves_learned)+","+str(self.ability1)+","+str(self.ability2)+","+str(self.ability_hidden)+","+str(self.primary_type)+","+str(self.secondary_type)+","+str(self.gen)
 
 #helper methods
 def signature_ability(name):

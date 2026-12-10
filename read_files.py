@@ -15,46 +15,123 @@ class Example:
         self.label = label
 
 class Partition:
-    def __init__(self, data, F):
+    def __init__(self, data, F, numeric_features):
         """Store information about a dataset"""
         # list of Examples
         self.data = data
         self.n = len(self.data)
+        self.numeric_features = set(numeric_features)
 
         # dictionary. key=feature name: value=list of possible values
         self.F = F
 
+    def _conditional_entropy(self, groups):
+        """
+        this finds the weighted entropy of groups made by a feature split.
+        groups: iterable of lists of Examples
+        returns conditional entropy of the split.
+        """
+        cond_entropy = 0
+        # loop through each list and add it to entropy
+        for example_list in groups:
+            if example_list:
+                cond_entropy += (len(example_list) / self.n) * find_entropy(example_list)
+        
+        return cond_entropy
+
+    def _categorical_information_gain(self, feature_name, entropy):
+        """
+        this finds information gain for one categorical feature.
+        feature_name: the name of the feature being evaluated
+        entropy: entropy of all examples in the partition
+        returns the information gain and None (categorical features have no threshold)
+        """
+        #create groups containing all examples with each possible feature value.
+        feature_value_dict = self.create_feature_value_dict(feature_name)
+        conditional_entropy = self._conditional_entropy(feature_value_dict.values())
+        return entropy - conditional_entropy, None
+    
+    def _numeric_information_gain(self, feature_name, entropy):
+        """
+        this finds the best binary information-gain split for one numeric feature.
+        feature_name: the name of the continuous feature being evaluated
+        entropy: entropy of all examples in the partition
+        returns the best information gain and threshold that produced it.
+        """
+        #create a sorted list of the distinct values for the feature.
+        distinct_values = sorted({example.features[feature_name] for example in self.data})
+        if len(distinct_values) < 2:
+            return 0.0, None
+
+        best_gain = -1.0
+        best_threshold = None
+
+        # loop through all possible thresholds, with each as the midpoint of two sorted values
+        for i in range(len(distinct_values)-1):
+            left = distinct_values[i]
+            right = distinct_values[i+1]
+            threshold = (left + right) / 2
+            less_equal = []
+            greater = []
+
+            #group examples based on threshold
+            for example in self.data:
+                if example.features[feature_name] <= threshold:
+                    less_equal.append(example)
+                else:
+                    greater.append(example)
+
+            conditional_entropy = self._conditional_entropy((less_equal, greater))
+            gain = entropy - conditional_entropy
+            if gain > best_gain:
+                best_gain = gain
+                best_threshold = threshold
+
+        return best_gain, best_threshold
+    
+    def _information_gain(self):
+        """
+        this finds information gain for every original feature in the partition.
+        returns a list of tuples in the form (feature name, information gain, threshold),
+        ordered from greatest to least information gain.
+        """
+        if self.n == 0 or not self.F:
+            return []
+
+        #find the total entropy
+        main_entropy = find_entropy(self.data)
+        info_gain_scores = []
+
+        #numeric and categorical features use different methods
+        for feature_name in self.F:
+            if feature_name in self.numeric_features:
+                information_gain, threshold = self._numeric_information_gain(feature_name, main_entropy)
+            else:
+                information_gain, threshold = self._categorical_information_gain(feature_name, main_entropy)
+            info_gain_scores.append((feature_name, information_gain, threshold))
+
+        #return the highest-gain original feature first. idk how this works but it does
+        return sorted(info_gain_scores, key=lambda score: score[1], reverse=True)
+    
     def best_feature(self):
         """
         this finds the best feature using information gain
         self: the variables created in the partition class's constructor
         returns a string of the best feature. 
         """
-        if self.n == 0 or not self.F:
-            return None
-        
-        #create a list of the values of information gain for each feature in the data, along with the entropy of all of the data. 
-        info_gain_values=[]
-        main_entropy=find_entropy(self.data)
-        
-        print("Info Gain:")
-        #use a for loop to go through each feature in the data. 
-        for key in self.F:
-            #create a dictionary of the  lists of example that each value for the given feature. 
-            feature_value_dict=self.create_feature_value_dict(key)
-            #create a value for the condtional entropy of the feature. 
-            conditional_entropy=0
-            #use a for loop to go through each value of the feature using the feature value dictionary created. 
-            for value_key in feature_value_dict:
-                #add the value of the condtional entropy by dividing the length of the example list and dividng by the numberof examples and multiplying that by the entropy of the examples that have the feature value. 
-                conditional_entropy=conditional_entropy+(len(feature_value_dict[value_key])/self.n)*find_entropy(feature_value_dict[value_key])
-            #subtract the condtional entropy value found from the main entropy value to find the information gained for this feature and print it out before adding it to the info gained values list. 
-            info_gained_value=main_entropy-conditional_entropy
-            print(key+", "+str(info_gained_value))
-            info_gain_values.append(info_gained_value)
-        #find the max in the values list and return the feature it is connected to as the best feature. 
-        return list(self.F)[info_gain_values.index(max(info_gain_values))]
+        info_gain_scores = self._information_gain()
 
+        print("Information gain for all generations:")
+        #print each original feature once, along with its best numeric split if needed.
+        for feature_name, information_gain, threshold in info_gain_scores:
+            if threshold is None:
+                print(feature_name + ": " + str(round(information_gain, 4)))
+            else:
+                print(feature_name + ": " + str(round(information_gain, 4)) + " (best split: <= " + str(threshold) + ")")
+        
+        return info_gain_scores[0][0]
+
+    
     def create_feature_value_dict(self,feature_name):
         """
         this creates the list of examples for each value for the given feature
@@ -64,8 +141,6 @@ class Partition:
         """
         #create a feature value dictionary to be returned. 
         feature_value_dict={}
-        
-        #use a for loop to go through each value of the feature and add it as a key in the dictionary. 
         for feat in self.F[feature_name]:
             feature_value_dict[feat]=[]
         
@@ -89,45 +164,52 @@ class Partition:
         #create a list of the classification accuracy values for each feature. 
         best_name = ""
         best_acc = -1
+        main_entropy = find_entropy(self.data)
 
         print("Classification Accuracy:")
         #use a for loop to go through each feature of the data. 
-        for key in self.F:
-            #use the create feature value dictionary method to create the dictionary. 
-            feature_value_dict=self.create_feature_value_dict(key)
+        for feature in self.F:
+            feature_groups = ""
+            # different things if numeric or categorical
+            if feature in self.numeric_features:
+                unused, threshold = self._numeric_information_gain(feature, main_entropy)
+                feature_groups = ([], [])
+                for example in self.data:
+                    if threshold is None or example.features[feature] <= threshold:
+                        feature_groups[0].append(example)
+                    else:
+                        feature_groups[1].append(example)
+            else:
+                feature_groups = self.create_feature_value_dict(feature).values()
+
             num_majority_class=0
-
             #go through the values of the given features using a for loop
-            for example in feature_value_dict.values():
-                #if there is no values in the class counts, continue the for loop. 
-                if not example:
-                    continue
-
-                class_counts = find_class_counts(example)
-                num_majority_class += max(class_counts.values())
+            for example_list in feature_groups:
+                if example_list:
+                    class_counts = find_class_counts(example_list)
+                    num_majority_class += max(class_counts.values())
+            
             #divide the number of the majority class by the total number of examples and add  that to the class accuracy values 
-            class_accuracy_value=num_majority_class/self.n
-            print(key+", "+str(class_accuracy_value))
+            class_accuracy=num_majority_class/self.n
+            print(feature+", "+str(class_accuracy))
 
             # check if it's above the current best
-            if class_accuracy_value > best_acc:
-                best_acc = class_accuracy_value
-                best_name = key
-        #find the feature  that corresponds the the maximum value. 
+            if class_accuracy > best_acc:
+                best_acc = class_accuracy
+                best_name = feature
+
         return best_name
 
 #main
 def main():
     train_partition=read_train_file("pokemon_train.txt")
     test_partition=read_test_file("pokemon_test.txt",train_partition)
-    print(train_partition.data[0].features)
-    print(test_partition.data[0].features)
+    print(train_partition.best_feature())
 
 #helper functions
 def find_entropy(example_list):
     """
     this finds the entropy of a list of examples
-    self: the variables created in the constructor of the partition class
     example_list: the list of examples that is being used to find entropy
     return the value of the entropy. 
     """
@@ -145,77 +227,6 @@ def find_entropy(example_list):
     
     return entropy
 
-def _is_numeric_column(data, col):
-    """
-    data: the data
-    col: the column
-    returns True if every non-empty value in column col can be a float.
-    """
-
-    # start as false in case there are no values
-    saw_value = False
-    for row in data:
-        if row[col] == "":
-            continue
-        saw_value = True
-        try:
-            float(row[col])
-        except ValueError:
-            return False
-    return saw_value
-
-def read_train_file(file_name):
-    """
-    this function makes a training data text file into a partition object instance
-    file_name: a string representing the name of the data file
-    return a parition object of the data in the file.
-    """
-    data_file=open(file_name,"r")
-    #create a ered dictionary of the feature names with an empty list for each one. 
-    
-    #read the first line which is equal to header and split it to turn it into a list of intial features
-    features=data_file.readline()[:-1].split(",")[1:-1]
-    
-    data=[]
-    labels=[]
-    #for the rest of the lines, use a for loop to split up the string and add the data to the data matrix and the label to the labels list.
-    for line in data_file:
-        line=line.split(",")
-        data.append(line[1:-1])
-        labels.append(line[-1][0])
-    digits=["-","0","1","2","3","4","5","6","7","8","9"]
-    #for the first line in data, check to see if any value starts with a digit, and is therefore continous, and if so, convert it to be a discreet feature.
-    features_converted=[]
-    for j in range(len(data[0])):
-        if data[0][j][0] in digits:
-            new_features_data_list=convert_feature(features,data,labels,j)
-            features=new_features_data_list[0]
-            data=new_features_data_list[1]
-            
-            features_converted.append(features[j])
-            
-    #based on the list of features, use this to create a dictionary skipping the features that have been converted. 
-    f=collections.OrderedDict()
-    for feature in features:
-        if feature in features_converted:
-            continue
-        f[feature]=[]
-    #create a list of examples 
-    examples=[]
-    #use a for loop to add the example to the example lists, and add the values to the features dictionary if the value is not already in the feature dicitonary
-    for k in range(len(data)):
-        #create a dictionary for the current example, and add each value to the feature name corresponding with the column, and add that value to the features dicitonary if it is not already there, and skip it if it has been converted into a discreet feature..
-        current_example=collections.OrderedDict()
-        for m in range(len(data[k])):
-            if features[m] in features_converted:
-                continue
-            if data[k][m] not in f[features[m]]:
-                f[features[m]].append(data[k][m])
-            current_example[features[m]]=data[k][m]
-        examples.append(Example(current_example,labels[k]))
-    #return a partition object
-    return Partition(examples,f)    
-
 def find_class_counts(example_list):
     """
     find the counts of each label class in the example list. 
@@ -230,6 +241,23 @@ def find_class_counts(example_list):
         class_counts[example.label]=class_counts.get(example.label, 0)+1
     
     return class_counts
+
+def _is_numeric_column(data, col):
+    """
+    data: the data
+    col: the column
+    returns True if every value in column col can be a float.
+    """
+
+    # start as false in case there are no values
+    saw_value = False
+    for row in data:
+        saw_value = True
+        try:
+            float(row[col])
+        except ValueError:
+            return False
+    return saw_value    
 
 def convert_feature(features,data,labels,feature_index):
     """
@@ -289,6 +317,70 @@ def convert_feature(features,data,labels,feature_index):
     #return the new features and data
     return [features,data]
 
+def read_train_file(file_name):
+    """
+    this function makes a training data text file into a partition object instance
+    file_name: a string representing the name of the data file
+    return a parition object of the data in the file.
+    """
+    data_file=open(file_name,"r")
+    
+    #read the first line which is equal to header and split it to turn it into a list of intial features
+    header=data_file.readline().strip().split(",")
+    source_features = header[1:-1]
+    data=[]
+    labels=[]
+
+    #for the rest of the lines, use a for loop to split up the string and add the data to the data matrix and the label to the labels list.
+    for line in data_file:
+        current_line=line.split(",")
+        data.append(current_line[1:-1])
+        labels.append(current_line[-1].strip())
+    data_file.close()
+
+    retained_indexes = []
+    features = []
+    # add in all features
+    for index in range(len(source_features)):
+        feature_name = source_features[index]
+        retained_indexes.append(index)
+        features.append(feature_name)
+
+    #find which features are numeric
+    numeric_features = set()
+    for feature_index in range(len(features)):
+        index = retained_indexes[feature_index]
+        feature_name = features[feature_index]
+        if _is_numeric_column(data, index):
+            numeric_features.add(feature_name)
+
+    #based on the list of features, use this to create a dictionary skipping the features that have been converted. 
+    feature_values=collections.OrderedDict()
+    for feature in features:
+        feature_values[feature]=[]
+    
+    examples=[]
+
+    #turn each row into an Example, converting numeric values to floats.
+    for row_index in range(len(data)):
+        row = data[row_index]
+        #create a dictionary for the current example, and add each value to the feature name corresponding with the column, and add that value to the features dicitonary if it is not already there, and skip it if it has been converted into a discreet feature.
+        current_example = collections.OrderedDict()
+        for feature_index in range(len(features)):
+            index = retained_indexes[feature_index]
+            feature_name = features[feature_index]
+
+            value = row[index]
+            if feature_name in numeric_features:
+                value = float(value)
+            
+            current_example[feature_name] = value
+            if value not in feature_values[feature_name]:
+                feature_values[feature_name].append(value)
+        examples.append(Example(current_example, labels[row_index]))
+
+    return Partition(examples,feature_values,numeric_features)
+
 def read_test_file(file_name,train_partition):
     """
     this method reads in a test data file and reads it into a partition object.
@@ -296,34 +388,35 @@ def read_test_file(file_name,train_partition):
     train_partition: a instance of the partition object for the training data
     return a instance of the partition object for the test data.
     """
-    training_feature_names=list(train_partition.F)
     test_file=open(file_name,"r")
     #create a list for the header of the test data
-    header=test_file.readline()[:-1].split(",")[1:-1]
-    #create a nested list of data through reading in the rest of the lines in the file.
+    header=test_file.readline().strip().split(",")
+    source_features = header[1:-1]
     data=[]
     labels=[]
+
     for line in test_file:
         current_line=line.split(",")
         data.append(current_line[1:-1])
-        labels.append(current_line[-1][0])
+        labels.append(current_line[-1].strip())
+    test_file.close()
 
-    #create of examples for the partition object
+    training_feature_names = list(train_partition.F)
+
     examples=[]
-    #use a for loop to go through each example in the data set, and add the data value if already discreet and otherwise add the value of yes or no based on the switch point to a dicitonary.
-    for example in data:
-        current_example=collections.OrderedDict()
-        for training_feature in training_feature_names:
-            if "<" in training_feature:
-                feature_name=training_feature[:training_feature.index("<")]
-                switchpoint_value=float(training_feature[(training_feature.index("<")+2):])
-                if float(example[header.index(feature_name)])<=switchpoint_value:
-                    current_example[training_feature]="yes"
-                else:
-                    current_example[training_feature]="no"
-            else:
-                current_example[training_feature]=example[header.index(training_feature)]
-        examples.append(Example(current_example,labels[data.index(example)]))
-    return Partition(examples,train_partition.F)
+    #turn each row into an Example, converting numeric values to floats.
+    for index in range(len(data)):
+        row = data[index]
+        current_example = collections.OrderedDict()
+        for feature_index in range(len(training_feature_names)):
+            feature_name = training_feature_names[feature_index]
+            value = row[feature_index]
+            # convert to float if possible
+            if feature_name in train_partition.numeric_features:
+                value = float(value)
+            current_example[feature_name] = value
+        examples.append(Example(current_example, labels[index]))
+    
+    return Partition(examples,train_partition.F,train_partition.numeric_features)
 if __name__ == "__main__":
     main()

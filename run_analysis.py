@@ -63,28 +63,31 @@ def main():
     test_partition=read_files.read_test_file("pokemon_test.txt",train_partition)
     #create a list of all of the feature names
     feature_names=list(train_partition.F)
+
+    print("Label entropy:", round(read_files.find_entropy(train_partition.data), 6))
+    best_feature = train_partition.best_feature()
+    print("\nMost useful feature:", best_feature)
     
     #create a list for the feature name and its corresponding auc.
-    feature_AUCs=[]
-    for feature_name in feature_names:
-        current_curve=create_roc(train_partition,test_partition,feature_name,"8")        
-        curve_auc=find_auc(current_curve[0],current_curve[1])
-        feature_AUCs.append([feature_name,curve_auc])
-    feature_AUCs.sort(key=lambda elem:elem[1])
-    feature_AUCs.reverse()
-    for i in range(20):
-        
-        print(str(feature_AUCs[i][0])+": "+str(feature_AUCs[i][1]))
+    # feature_AUCs=[]
+    # for feature_name in feature_names:
+    #     current_curve=create_roc(train_partition,test_partition,feature_name,"8")        
+    #     curve_auc=find_auc(current_curve[0],current_curve[1])
+    #     feature_AUCs.append([feature_name,curve_auc])
+    # feature_AUCs.sort(key=lambda elem:elem[1])
+    # feature_AUCs.reverse()
+    # for i in range(20):
+    #     print(str(feature_AUCs[i][0])+": "+str(feature_AUCs[i][1]))
 
 #helper functions
 def create_conf(feature_model,partition,threshold,positive_label_name):
     """
-        create a confusion matrix for the feature.
-        feature_model: an instance of a feature model that represents the current feature model being used. 
-        partition: an instance of the partition object that represents the partition to be evaluated for the confusion matrix. 
-        threshold: a float representing the treshold for the predicitons
-        positive_label_name: a string representing the name of the label for the positve class. 
-        returns a list that represents the confusion matrix.
+    create a confusion matrix for the feature.
+    feature_model: an instance of a feature model that represents the current feature model being used. 
+    partition: an instance of the partition object that represents the partition to be evaluated for the confusion matrix. 
+    threshold: a float representing the treshold for the predicitons
+    positive_label_name: a string representing the name of the label for the positve class. 
+    returns a list that represents the confusion matrix.
     """
     #create variables for the true negative, false negative, true positives, and false positives and initially set all to 0. 
     num_tp=0
@@ -146,7 +149,6 @@ def create_roc(train_partition, test_partition, feature,positive_label_name):
     fpr_values=[]
     tpr_values=[]
     
-
     # use a for loop to go through each threshold value and create a confusion matrix for the threshold value which classifies all the examples. 
     for threshold in threshold_values:
         current_conf=create_conf(training_feature_model,test_partition,threshold,positive_label_name)
