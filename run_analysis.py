@@ -4,6 +4,8 @@ Date: 12/1/2026
 this file is for running the analysis on the data itself.
 """
 import read_files
+import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 
 # CLASSES
 ################################################################################
@@ -63,10 +65,11 @@ def main():
     test_partition=read_files.read_test_file("pokemon_test.txt",train_partition)
     #create a list of all of the feature names
     feature_names=list(train_partition.F)
+    
+    entropy = read_files.find_entropy(train_partition.data)
+    print(entropy)
 
-    print("Label entropy:", round(read_files.find_entropy(train_partition.data), 6))
-    best_feature = train_partition.best_feature()
-    print("\nMost useful feature:", best_feature)
+    plot_gain(train_partition)
     
     #create a list for the feature name and its corresponding auc.
     # feature_AUCs=[]
@@ -80,6 +83,31 @@ def main():
     #     print(str(feature_AUCs[i][0])+": "+str(feature_AUCs[i][1]))
 
 #helper functions
+def plot_gain(partition):
+    """
+    this plots the top ten highest gain features
+    partition: the partition used to calculate information gain
+    """
+    #get the top ten features, already sorted from greatest to least gain.
+    scores = partition._information_gain()[:10]
+
+    feature_names = []
+    gains = []
+    colors = []
+    gradient = LinearSegmentedColormap.from_list("gain", ["green", "pink"])
+    for index in range(len(scores)):
+        feature_names.append(str(scores[index][0]) + " <= " + str(scores[index][2]))
+        gains.append(scores[index][1])
+        #space colors evenly by rank, including green and pink at the ends.
+        position = index / (len(scores) - 1) if len(scores) > 1 else 0
+        colors.append(gradient(position))
+
+    plt.figure(figsize=(10, 6))
+    plt.barh(feature_names, gains, color=colors)
+    plt.xlabel("Information gain (bits)")
+    plt.title("Top 10 features by information gain")
+    plt.show()
+
 def create_conf(feature_model,partition,threshold,positive_label_name):
     """
     create a confusion matrix for the feature.

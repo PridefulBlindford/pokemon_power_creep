@@ -202,9 +202,7 @@ class Partition:
 
 #main
 def main():
-    train_partition=read_train_file("pokemon_train.txt")
-    test_partition=read_test_file("pokemon_test.txt",train_partition)
-    print(train_partition.best_feature())
+    pass
 
 #helper functions
 def find_entropy(example_list):
