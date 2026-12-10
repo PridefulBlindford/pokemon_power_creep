@@ -30,6 +30,9 @@ class Partition:
         self: the variables created in the partition class's constructor
         returns a string of the best feature. 
         """
+        if self.n == 0 or not self.F:
+            return None
+        
         #create a list of the values of information gain for each feature in the data, along with the entropy of all of the data. 
         info_gain_values=[]
         main_entropy=find_entropy(self.data)
@@ -68,7 +71,10 @@ class Partition:
         
         #for each example in the data, find the value of the given feature and add it to the list for the key of the given feature value. 
         for example in self.data:
-            feature_value_dict[example.features[feature_name]].append(example)
+            val = example.features[feature_name]
+            if val not in feature_value_dict:
+                feature_value_dict[val]=[]
+            feature_value_dict[val].append(example)
         return feature_value_dict
 
     def best_feature_classification(self):
@@ -77,6 +83,9 @@ class Partition:
         self: the variables created in the partition class. 
         returns a string of the best feature. 
         """
+        if self.n == 0 or not self.F:
+            return None
+        
         #create a list of the classification accuracy values for each feature. 
         best_name = ""
         best_acc = -1
@@ -122,6 +131,9 @@ def find_entropy(example_list):
     example_list: the list of examples that is being used to find entropy
     return the value of the entropy. 
     """
+    if len(example_list) == 0:
+        return 0
+    
     #create a dictionary of the counts of each label class in the example list using the find class counts method. 
     class_counts=find_class_counts(example_list) 
     entropy=0
@@ -132,6 +144,25 @@ def find_entropy(example_list):
         entropy -= probability*math.log2(probability)
     
     return entropy
+
+def _is_numeric_column(data, col):
+    """
+    data: the data
+    col: the column
+    returns True if every non-empty value in column col can be a float.
+    """
+
+    # start as false in case there are no values
+    saw_value = False
+    for row in data:
+        if row[col] == "":
+            continue
+        saw_value = True
+        try:
+            float(row[col])
+        except ValueError:
+            return False
+    return saw_value
 
 def read_train_file(file_name):
     """
@@ -167,7 +198,6 @@ def read_train_file(file_name):
     f=collections.OrderedDict()
     for feature in features:
         if feature in features_converted:
-            
             continue
         f[feature]=[]
     #create a list of examples 
@@ -197,9 +227,7 @@ def find_class_counts(example_list):
     class_counts={}
     #for each example, if the label of the example is not already a key in the dicitonary add it and then add one to the key of the label value for every example. 
     for example in example_list:
-        if not example.label in list(class_counts):
-            class_counts[example.label]=0
-        class_counts[example.label]+=1
+        class_counts[example.label]=class_counts.get(example.label, 0)+1
     
     return class_counts
 

@@ -6,38 +6,60 @@ this file has the Pokemon class object that is used to store api data
 import requests
 
 game_gen = {
-    "red-blue": "1",
-    "yellow": "1",
-    "red-green-japan": "1",
-    "blue-japan": "1",
-    "gold-silver": "2",
-    "crystal": "2",
-    "ruby-sapphire": "3",
-    "emerald": "3",
-    "firered-leafgreen": "3",
-    "colosseum": "3",
-    "xd": "3",
-    "diamond-pearl": "4",
-    "platinum": "4",
-    "heartgold-soulsilver": "4",
-    "black-white": "5",
-    "black-2-white-2": "5",
-    "x-y": "6",
-    "omega-ruby-alpha-sapphire": "6",
-    "sun-moon": "7",
-    "ultra-sun-ultra-moon": "7",
-    "lets-go-pikachu-lets-go-eevee": "7",
-    "sword-shield": "8",
-    "the-isle-of-armor": "8",
-    "the-crown-tundra": "8",
-    "brilliant-diamond-shining-pearl": "8",
-    "legends-arceus": "8",
-    "scarlet-violet": "9",
-    "the-teal-mask": "9",
-    "the-indigo-disk": "9",
-    "legends-za": "9",
-    "mega-dimension": "9",
-    "champions": "9",
+    "red-blue": 1,
+    "red": 1,
+    "blue": 1,
+    "yellow": 1,
+    "gold-silver": 2,
+    "gold": 2,
+    "silver": 2,
+    "crystal": 2,
+    "ruby-sapphire": 3,
+    "ruby": 3,
+    "sapphire": 3,
+    "emerald": 3,
+    "firered-leafgreen": 3,
+    "firered": 3,
+    "leafgreen": 3,
+    "diamond-pearl": 4,
+    "diamond": 4,
+    "pearl": 4,
+    "platinum": 4,
+    "heartgold-soulsilver": 4,
+    "heartgold": 4,
+    "soulsilver": 4,
+    "black-white": 5,
+    "black": 5,
+    "white": 5,
+    "black-2-white-2": 5,
+    "black-2": 5,
+    "white-2": 5,
+    "x-y": 6,
+    "x": 6,
+    "y": 6,
+    "omega-ruby-alpha-sapphire": 6,
+    "omega-ruby": 6,
+    "alpha-sapphire": 6,
+    "sun-moon": 7,
+    "sun": 7,
+    "moon": 7,
+    "ultra-sun-ultra-moon": 7,
+    "ultra-sun": 7,
+    "ultra-moon": 7,
+    "sword-shield": 8,
+    "sword": 8,
+    "shield": 8,
+    "the-isle-of-armor": 8,
+    "the-crown-tundra": 8,
+    "brilliant-diamond-shining-pearl": 8,
+    "legends-arceus": 8,
+    "scarlet-violet": 9,
+    "scarlet": 9,
+    "violet": 9,
+    "the-teal-mask": 9,
+    "the-indigo-disk": 9,
+    "legends-za": 9,
+    "mega-dimension": 9,
 }
 
 class Pokemon:
@@ -122,15 +144,12 @@ class Pokemon:
         data: the full json representation of the pokemon, uncleaned.
         returns a string representing the generation number.
         """
-        pokemon_first_game=""
         #find the first game the pokemon was in, if the pokemon has a first game.
-        if len(data["game_indices"])>0:
-            pokemon_first_game=data["game_indices"][0]["version"]["name"].lower()
-        else:
-            pokemon_first_game=requests.get(data["forms"][0]["url"]).json()["version_group"]["name"]
+        pokemon_first_game=requests.get(data["forms"][0]["url"]).json()["version_group"]["name"]
         
         if pokemon_first_game in game_gen:
             return game_gen[pokemon_first_game]
+        return 9
 
     def __str__(self):
         """

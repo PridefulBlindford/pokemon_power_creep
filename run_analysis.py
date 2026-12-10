@@ -48,9 +48,7 @@ class FeatureModel:
         dataset) as -1 or 1 using the given threshold.
         """
         #find the probability of the feature value for the example, and set equal to zero if the feature value in test does not exist in the training data.
-        prob=0
-        if example.features[self.feature] in list(self.probability_dict):
-            prob=self.probability_dict[example.features[self.feature]]
+        prob=self.probability_dict.get(example.features[self.feature], 0)
         #if the probability for the feature value is greater or equal than the threshold value, set the predicted classification as positive and otherwise set the classification as negative. 
         if prob>=threshold:
             return 1
@@ -141,17 +139,17 @@ def create_roc(train_partition, test_partition, feature,positive_label_name):
 
     #create a model for the data and create the intial list for the threshold along with an empty list for the fpr and tpr values. 
     training_feature_model=FeatureModel(train_partition,feature,positive_label_name)
-    points = 21
-    threshold_values=[]
-    for i in range(points):
+    points = 20
+    threshold_values=[1.01]
+    for i in range(points, -1, -1):
         threshold_values.append(i*0.05)
     fpr_values=[]
     tpr_values=[]
     
 
     # use a for loop to go through each threshold value and create a confusion matrix for the threshold value which classifies all the examples. 
-    for i in range(points):
-        current_conf=create_conf(training_feature_model,test_partition,threshold_values[points-i-1],positive_label_name)
+    for threshold in threshold_values:
+        current_conf=create_conf(training_feature_model,test_partition,threshold,positive_label_name)
         #compute the fpr and tpr value based off this confusion matrix and add the result to the fpr and tpr values list.
         fpr_values.append(find_fpr(current_conf))
         tpr_values.append(find_tpr(current_conf))
