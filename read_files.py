@@ -200,9 +200,7 @@ class Partition:
 
         return best_name
 
-#main
-def main():
-    pass
+
 
 #helper functions
 def find_entropy(example_list):
@@ -231,7 +229,7 @@ def find_class_counts(example_list):
     self: the variables created in the partition class construcotr. 
     example_list: a list of all of the examples. 
     returns a dictionary where each key is a label class and each value is the number of examples that have that label class. 
-    """
+        """
     #create a dictionary of class counts to be returned. 
     class_counts={}
     #for each example, if the label of the example is not already a key in the dicitonary add it and then add one to the key of the label value for every example. 
@@ -416,5 +414,44 @@ def read_test_file(file_name,train_partition):
         examples.append(Example(current_example, labels[index]))
     
     return Partition(examples,train_partition.F,train_partition.numeric_features)
-if __name__ == "__main__":
-    main()
+
+def find_combinations (combo_list):
+    """
+    this finds the combinations of a nested list based off the indicies of each sub list.
+    combo_list: a nsested list representing the different things that the combiantions need to be found.
+    returns a nested list of combinations where each sub list is a list of integers where each index is the index for the sub list of the given list.
+    """
+    #create a list for the final list to be returned, along with a list that represents the indicies of the current combination.
+    final_list=[]
+    all_combos=[]
+    
+    #add zero to the all_combos list for each sub list in the nested list given. 
+    for combo in combo_list:
+        all_combos.append(0)
+    #add the all zeroes version of the all combos list to the final list to be returned.
+    final_list.append(all_combos)
+    
+    #use a while loop to go through all the combinations, or until we have reached the end of the final list.
+    while all_combos[-1]<len(combo_list[-1]):
+        #add one for the first slot, and then check to see if the first slot has overfilled.
+        all_combos[0]+=1
+        
+        if all_combos[0]>=len(combo_list[0]):
+            #if the first slot is overfilled, create a current slot variable and then reset the current slot to zero and add one to the enxt slot and do so until either there is no overfilling or the last slot is reached. 
+            current_slot=0
+            while all_combos[current_slot]>=len(combo_list[current_slot]):
+                #if the current slot is at the maximum and the last slot has been reached, break out of the loop and otherwise set the current slot to one, add one to the current slot variable, and add one to the new current slot. 
+                if current_slot==len(combo_list)-1 and all_combos[current_slot]>=len(combo_list[current_slot]):
+                    break
+                all_combos[current_slot]=0
+                
+                current_slot+=1
+                all_combos[current_slot]+=1
+            
+        
+        final_list.append(all_combos)
+    return final_list
+
+
+
+print(find_combinations([[0,1],[0,1],[0,1]]))
