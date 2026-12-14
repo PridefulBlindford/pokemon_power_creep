@@ -71,3 +71,7 @@ Xander: 12/8/26 (4 hrs)
 - Work on presentation
 - Optimize run_analysis and read_files
 - Work on information gain
+
+Nathanael: 12-13-2026 (1hr)
+-began making function to find all combinations of a nested list 
+-started doing testing to try and fix it and make it actually work as intended. 
