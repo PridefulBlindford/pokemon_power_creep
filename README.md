@@ -75,3 +75,12 @@ Xander: 12/8/26 (4 hrs)
 Nathanael: 12-13-2026 (1hr)
 -began making function to find all combinations of a nested list 
 -started doing testing to try and fix it and make it actually work as intended. 
+
+
+Nathanael: 12-15-2026 (6 hrs)
+-redid the combinations method to make it work better and ensured it did so. 
+-moved the combinations method from the read_files file to the run_analysis file. 
+-created a pokemon_nb file for the naive base model.
+-created a class for naive base using the implemtnation done in class.
+-shifted it to make sure it was taking in the way we were doing numeric features
+-started on the run_nb method in the run_analysis file to run analysis based on the model in terms of accuracy of predictions.

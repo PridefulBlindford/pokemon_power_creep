@@ -4,6 +4,7 @@ Date: 12/1/2026
 this file is for running the analysis on the data itself.
 """
 import read_files
+import pokemon_NB
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 
@@ -71,16 +72,6 @@ def main():
 
     plot_gain(train_partition)
     
-    #create a list for the feature name and its corresponding auc.
-    # feature_AUCs=[]
-    # for feature_name in feature_names:
-    #     current_curve=create_roc(train_partition,test_partition,feature_name,"8")        
-    #     curve_auc=find_auc(current_curve[0],current_curve[1])
-    #     feature_AUCs.append([feature_name,curve_auc])
-    # feature_AUCs.sort(key=lambda elem:elem[1])
-    # feature_AUCs.reverse()
-    # for i in range(20):
-    #     print(str(feature_AUCs[i][0])+": "+str(feature_AUCs[i][1]))
 
 #helper functions
 def plot_gain(partition):
@@ -107,6 +98,49 @@ def plot_gain(partition):
     plt.xlabel("Information gain (bits)")
     plt.title("Top 10 features by information gain")
     plt.show()
+
+def find_combinations (combo_list):
+    """
+    this finds the combinations of a nested list based off the indicies of each sub list.
+    combo_list: a nsested list representing the different things that the combiantions need to be found.
+    returns a nested list of combinations where each sub list is a list of integers where each index is the index for the sub list of the given list.
+    """
+    #create a list for all of the combos
+    all_combos=[]
+    #create a list that holds the values to be checked for each slot in the combo string and a vairable for the total number of combinations.
+    combo_values=[1]
+    num_combinations=1
+    for i in range(len(combo_list)-1):
+        num_combinations*=len(combo_list[i])
+        combo_values.append(num_combinations)
+    num_combinations*=len(combo_list[-1])
+        #for each possible combination, use a for loop to find a string where each value represents the index in each sub list.
+    for i in range(num_combinations):
+        #create a combo_number variable for the combo number, a current combo variable for the string to be added to the list, and a current combo value variable for the current number to be compared to along with which slot is being used as a pointer. 
+        combo_num=i
+        current_combo=""
+        pointer=len(combo_values)-1
+        combo_value=combo_values[pointer]
+        #use a while loop to see what values to place until the pointer has hit zero and is therefore at the last combo value to be placed into the combo string.. 
+        while pointer>=0:
+            #if the current number is less than the current combo value add zero to the string, then move pointer one over to he left and set the combo value equal to the pointers lot in the combo values list..
+            if combo_num<combo_value:
+                current_combo+="0 "
+                pointer-=1
+                combo_value=combo_values[pointer]
+            #otherwise, find the number to be added to the string using integer divison then mod the combo number to find the new value, and then move the pointer one slot to left and set the combo value variable equal to the pointer slot in the combo values list.
+            else:
+                current_combo+=(str(int(combo_num/combo_value))+" ")
+                combo_num=combo_num%combo_value
+                pointer-=1
+                combo_value=combo_values[pointer]
+        all_combos.append(current_combo)
+
+    #then, turn each string in the all combos list into a list using split.
+    for j in range(len(all_combos)):
+        all_combos[j]=all_combos[j].split(" ").reverse()
+    return all_combos
+
 
 def create_conf(feature_model,partition,threshold,positive_label_name):
     """
@@ -209,6 +243,37 @@ def find_auc(fpr_values,tpr_values):
     #return the total auc variable. 
     return total_auc
 
+def run_nb(train_partition,test partition):
+    """
+    this runs naive bayse on the pokemon data set to find the accuracy of naive bayse on the best splits of meric features.
+    train_partition: a partition object instance for the training data
+    test_partiton: a parititon object instance for the test data
+    returns a list out the best splits along with accuracy
+    """
+    #create a list for the values of the numeric features
+    numeric_feature_values=[]
+    for feature_key in train_partition.F:
+        if feature_key in train_partition.numeric_features:
+            current_numeric_feature_values= sorted({example.features[feature_key] for example in train_partition.data})
+            numeric_feature_values.append(current_numeric_feature_values)
+
+    #next, find all the threshold values based off this.
+    threshold_values=[]
+    #use a for loop for each sub list to find the tresholds and add thetresholds into the list.
+    for numeric_feature_value in numeric_feature_values:
+        threshold_value=[]
+        for i in range(len(numeric_feature_value)-1):
+            left=numeric_feature_value[i]
+            right=numeric_feature_value[i+1]
+            threshold=(left+right)/2
+            threshold_value.append(threshold)
+        threshold_values.append(threshold_value)
+
+    #find the possible combinations of values. 
+    possible_combinations=find_combinations(threshold_values)
+    #todo: convert the output of combinations into the actual values in the thresholds list.
+
+    #todo: use these different combinations to make different naive base mdoles, and evaluate each one to figure out which gives the best accuracy and return splits/accuracy of the best model. 
 
 if __name__ == "__main__":
     main()
