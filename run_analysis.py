@@ -5,8 +5,8 @@ this file is for running the analysis on the data itself.
 """
 import read_files
 import pokemon_NB
-import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
+#import matplotlib.pyplot as plt
+#from matplotlib.colors import LinearSegmentedColormap
 
 # CLASSES
 ################################################################################
@@ -67,10 +67,14 @@ def main():
     #create a list of all of the feature names
     feature_names=list(train_partition.F)
     
-    entropy = read_files.find_entropy(train_partition.data)
-    print(entropy)
+    #entropy = read_files.find_entropy(train_partition.data)
+    #print(entropy)
+    nb_result=run_nb(train_partition,test_partition)
+    for i in range(len(nb_result[0])):
+        print(str(train_partition.numeric_features[i])+" <= "+str(nb_result[0][i]))
+    print("Accuracy: "+str(nb_result[1]))
 
-    plot_gain(train_partition)
+    #plot_gain(train_partition)
     
 
 #helper functions
@@ -138,7 +142,7 @@ def find_combinations (combo_list):
 
     #then, turn each string in the all combos list into a list using split.
     for j in range(len(all_combos)):
-        all_combos[j]=all_combos[j].split(" ").reverse()
+        all_combos[j]=all_combos[j].split(" ").reverse()[1:]
     return all_combos
 
 
@@ -243,7 +247,7 @@ def find_auc(fpr_values,tpr_values):
     #return the total auc variable. 
     return total_auc
 
-def run_nb(train_partition,test partition):
+def run_nb(train_partition,test_partition):
     """
     this runs naive bayse on the pokemon data set to find the accuracy of naive bayse on the best splits of meric features.
     train_partition: a partition object instance for the training data
@@ -271,9 +275,29 @@ def run_nb(train_partition,test partition):
 
     #find the possible combinations of values. 
     possible_combinations=find_combinations(threshold_values)
-    #todo: convert the output of combinations into the actual values in the thresholds list.
+    #make variables for the best model and the best accuracy
+    best_model=None
+    best_accuracy=0
+    #use a for loop to go through all of the possible combinations of the thresholds found.
+    for combination in possible_combinations:
+        #for each value in the combination, find its corresponding value in the nested threshold values list and add it ot the current thresholds list and use that to create a PokemonNB model instance.
+        current_thresholds=[]
+        for i in range(len(combination)):
+            current_thresholds.append(threshold_values[i][int(combination[i])])
+        current_model=pokemon_NB.PokemonNB(train_partition,current_thresholds)
+        #go through all of the test data examples and find the number that are accurate, and divide this number by the total amount of test examples to get the current accuracy vlaue and see if this is the new best accuracy value.
+        num_accurate=0
+        for example in test_partition.data:
+            if example.label==current_model.classify(example):
+                num_accurate+=1
 
-    #todo: use these different combinations to make different naive base mdoles, and evaluate each one to figure out which gives the best accuracy and return splits/accuracy of the best model. 
+        current_accuracy=num_accurate/test_partition.n
+        if current_accuracy>best_accuracy:
+            best_accuracy=current_accuracy
+            best_model=current_model
+
+    #return the best mdoel and bbest accuracy
+    return [best_model.thresholds,best_accuracy]
 
 if __name__ == "__main__":
     main()
