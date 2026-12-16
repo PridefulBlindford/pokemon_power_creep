@@ -84,3 +84,10 @@ Nathanael: 12-15-2026 (6 hrs)
 -created a class for naive base using the implemtnation done in class.
 -shifted it to make sure it was taking in the way we were doing numeric features
 -started on the run_nb method in the run_analysis file to run analysis based on the model in terms of accuracy of predictions.
+
+
+Nathanael: 12-16-2026 (3 hrs)
+-finished up the run nb method 
+-started debugging the run nb method.
+-made the rune tnropy nb method
+-deugging the pokemon nb class.
