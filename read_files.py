@@ -142,7 +142,7 @@ class Partition:
         #create a feature value dictionary to be returned. 
         feature_value_dict={}
         for feat in self.F[feature_name]:
-            feature_value_dict[feat]=[]
+                feature_value_dict[feat]=[]
         
         #for each example in the data, find the value of the given feature and add it to the list for the key of the given feature value. 
         for example in self.data:
@@ -255,63 +255,6 @@ def _is_numeric_column(data, col):
             return False
     return saw_value    
 
-def convert_feature(features,data,labels,feature_index):
-    """
-    this converts a continuous feature into discrete feature
-    features: a list containg the current feature names
-    data: a nested list of the data in the file
-    labels: a list for the label of each example.
-    feature_index: an int representing the index of the feature that needs to be converted.
-    returns a list including the new features dict and data matrix. 
-    """
-    #create a nested list, holding the value for the feature for each example and the value of the label. 
-    feature_label_list=[]
-    
-    for example in data:
-        feature_label_list.append([float(example[feature_index]),labels[data.index(example)]])
-    
-    #sort the examples based off the feature. 
-    feature_label_list.sort(key=lambda elem:elem[0])
-    
-    #merge the examples that have the same feature values together. 
-    current_example=feature_label_list[0]
-    
-    i=1
-    #use a while loop to go through the examples, moving on the pointer i if the two near values do not have the same value for the features and otherwise, deleting the enxt example and either keeping or updating the label of the current example. 
-    while i<len(feature_label_list):
-        if current_example[0]==feature_label_list[i][0]:
-            if current_example[1]==feature_label_list[i][1]:
-                del feature_label_list[i]
-            else:
-                current_example[1]="none"
-                del feature_label_list[i]
-        else: 
-            current_example=feature_label_list[i]
-            i=i+1
-    
-    #then go through the new feature label list to find the switch points for the discreet features.
-    switch_points=[]
-    for j in range(len(feature_label_list)-1):
-        if feature_label_list[j][1]!=feature_label_list[j+1][1]:
-            switch_points.append((feature_label_list[j][0]+feature_label_list[j+1][0])/2)
-    
-    #add the switchpoints to the features dictionary.
-    feature_name=features[feature_index]
-    for switch_point in switch_points:
-        new_feature_name=feature_name+"<="+str(switch_point)
-        features.append(new_feature_name)
-    
-    #then, for each example, add the new feature values to the end of the example 
-    for m in range(len(data)):
-        for n in range(len(switch_points)):
-            if float(data[m][feature_index])<=switch_points[n]:
-                data[m].append("yes")
-                
-            else:
-                data[m].append("no")
-        
-    #return the new features and data
-    return [features,data]
 
 def read_train_file(file_name):
     """

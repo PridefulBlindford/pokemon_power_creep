@@ -163,14 +163,3 @@ class Pokemon:
         return str(self.usable_stats)+","+str(self.bst)+","+str(self.hp)+","+str(self.attack)+","+str(self.defense)+","+str(self.special_attack)+","+str(self.special_defense)+","+str(self.speed)+","+str(self.attacking_diff)+","+str(self.num_abilities)+","+str(self.height)+","+str(self.weight)+","+str(self.num_moves_learned)+","+str(self.ability1)+","+str(self.ability2)+","+str(self.ability_hidden)+","+str(self.primary_type)+","+str(self.secondary_type)+","+str(self.gen)
 
 #helper methods
-def signature_ability(name):
-    """
-    This method checks pokeapi to see if an ability is a signature ability,
-    meaning only one pokemon possesses it.
-    name: the string ability name to check
-    returns True if signature, False if not
-    """
-    ability = requests.get("https://pokeapi.co/api/v2/ability/"+str(name)+"/").json()
-
-    # TODO: maybe return True if all mons with this are the same evo line, like Truant for Slakoth/Slaking
-    return (len(ability["pokemon"]) == 1)
