@@ -91,3 +91,8 @@ Nathanael: 12-16-2026 (3 hrs)
 -started debugging the run nb method.
 -made the rune tnropy nb method
 -deugging the pokemon nb class.
+
+Xander: 12/16/26 (4 hrs)
+- Finish naive bayes algorithm
+- Data visualization of naive bayes
+- upload photos and slideshow to repository
