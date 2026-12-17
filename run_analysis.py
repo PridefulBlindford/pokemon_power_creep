@@ -4,6 +4,8 @@ Date: 12/1/2026
 this file is for running the analysis on the data itself.
 """
 import read_files
+import numpy as np
+import math
 import pokemon_NB
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
@@ -68,9 +70,12 @@ def main():
     
     entropy = read_files.find_entropy(train_partition.data)
     #print(entropy)
-    print("Accuracy of naive bayes model: "+str(run_entropy_nb(train_partition,test_partition,entropy)))
-    
+    acc, nb_model = run_entropy_nb(train_partition,test_partition,entropy)
+    print("Accuracy of naive bayes model: " + str(acc))
+
     # plot_gain(train_partition)
+    # plot_nb_conf(nb_model, test_partition)
+    plot_nb_top_gain(nb_model, test_partition)
     
 
 #helper functions
@@ -100,7 +105,89 @@ def plot_gain(partition):
     plt.savefig("figures/infogain.png")
     plt.show()
 
-def find_combinations (combo_list):
+def plot_nb_conf(nb_model, test_partition):
+    """
+    this plots the confusion matrix of the naive bayes model
+    nb_model: the trained naive bayes model
+    test_partition: the testing data
+    """
+    
+    generations = sorted(nb_model.class_counts.keys())
+    
+    # build the empty matrix
+    matrix = np.zeros((len(generations), len(generations)), dtype=int)
+
+    # run the model on the test data
+    for example in test_partition.data:
+        predicted = nb_model.classify(example)
+        actual_index = generations.index(example.label)
+        pred_index = generations.index(predicted)
+        matrix[actual_index][pred_index] += 1
+
+
+    # matplotlib fancy stuff
+    plt.imshow(matrix, cmap="Blues")
+    plt.colorbar(label="Number of Test Pokemon")
+    plt.xticks(range(len(generations)), generations)
+    plt.yticks(range(len(generations)), generations)
+    plt.xlabel("Predicted Generation")
+    plt.ylabel("Actual Generation")
+    plt.title("Naive Bayes Confusion Matrix")
+
+    # plan out printed result
+    counts = []
+
+    # add in the numbers
+    for row in range(len(generations)):
+        for col in range(len(generations)):
+            plt.text(col, row, str(matrix[row][col]), ha="center", va="center")
+        pred_row = sum(matrix[:, row])
+        actual_row = sum(matrix[row, :])
+        counts.append([pred_row, actual_row])
+    # print out results
+    for i in range(len(counts)):
+            print("Generation " + str(i+1) + ": " + str(counts[i][0]) + " predicted, " + str(counts[i][1]) + " actual.")
+        
+    plt.savefig("figures/nb_confusion.png")
+    plt.show()
+
+def plot_nb_top_gain(nb_model, train_partition):
+    """
+    this plots how the top info gain features work in naive bayes
+    nb_model: the trained naive bayes model
+    test_partition: the testing data
+    """
+
+    gens = sorted(nb_model.class_counts.keys())
+    info_gain_scores = train_partition._information_gain()
+
+    # keep top 5 features that are numeric
+    top = []
+    for score in info_gain_scores:
+        if score[2] is not None:
+            top.append(score)
+        if len(top) >= 5:
+            break
+
+    # get probabilities back from log vals
+    for feature_name, unused1, unused2 in top:
+        thresh = nb_model.thresholds[feature_name]
+        value_key = "> " + str(thresh)
+        probs = []
+        for gen in gens:
+            prob = math.exp(nb_model.feature_value_probs[gen][feature_name][value_key])
+            probs.append(prob)
+        plt.plot(gens, probs, marker="o", label=feature_name + " > " + str(thresh))
+
+    # set up the plot
+    plt.xlabel("Generation")
+    plt.ylabel("P(feature > threshold | Generation)")
+    plt.title("Naive Bayes for Top Information Gain Features")
+    plt.legend()
+    plt.savefig("figures/nb_trends.png")
+    plt.show()
+
+def find_combinations(combo_list):
     """
     this finds the combinations of a nested list based off the indicies of each sub list.
     combo_list: a nsested list representing the different things that the combiantions need to be found.
@@ -323,7 +410,7 @@ def run_entropy_nb(train_partition,test_partition,entropy):
             num_accurate+=1
     accuracy=num_accurate/test_partition.n
     
-    return accuracy
+    return (accuracy, nb_model)
 
 if __name__ == "__main__":
     main()
