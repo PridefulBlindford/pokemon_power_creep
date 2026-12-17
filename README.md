@@ -76,7 +76,6 @@ Nathanael: 12-13-2026 (1hr)
 -began making function to find all combinations of a nested list 
 -started doing testing to try and fix it and make it actually work as intended. 
 
-
 Nathanael: 12-15-2026 (6 hrs)
 -redid the combinations method to make it work better and ensured it did so. 
 -moved the combinations method from the read_files file to the run_analysis file. 
@@ -84,7 +83,6 @@ Nathanael: 12-15-2026 (6 hrs)
 -created a class for naive base using the implemtnation done in class.
 -shifted it to make sure it was taking in the way we were doing numeric features
 -started on the run_nb method in the run_analysis file to run analysis based on the model in terms of accuracy of predictions.
-
 
 Nathanael: 12-16-2026 (3 hrs)
 -finished up the run nb method 
@@ -96,3 +94,10 @@ Xander: 12/16/26 (4 hrs)
 - Finish naive bayes algorithm
 - Data visualization of naive bayes
 - upload photos and slideshow to repository
+- add references and ai reflection
+
+References:
+- Data sourced from pokeapi.co
+- Presentation references https://www.doria.fi/bitstream/handle/10024/186340/mannstrom_david.pdf
+
+I (Xander only) used Antigravity for parts of this project. Both of us have issues with AI so did not want to use it exclusively, but I wanted to get practice using it as a tool. It was extremely useful for locating errors and writing code, but I decided to read through everything it outputted and make sure I understood the results before incorporating them. It greatly accelerated my progress rate, and most suggestions were helpful. The most unhelpful thing it did was it would often combine several things into inline for loops/if statments/other things that were too condensed for me to understand what was happening.
