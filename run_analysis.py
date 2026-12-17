@@ -5,14 +5,13 @@ this file is for running the analysis on the data itself.
 """
 import read_files
 import pokemon_NB
-#import matplotlib.pyplot as plt
-#from matplotlib.colors import LinearSegmentedColormap
+import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 
 # CLASSES
 ################################################################################
 
 class FeatureModel:
-
     def __init__(self, partition, feature,positive_label_name):
         """
         The constructor takes a partition (Partition of the training dataset) and
@@ -71,12 +70,10 @@ def main():
     #print(entropy)
     print("Accuracy of naive bayse model: "+str(run_entropy_nb(train_partition,test_partition,entropy)))
     
-    #plot_gain(train_partition)
+    # plot_gain(train_partition)
     
 
 #helper functions
-
-
 def plot_gain(partition):
     """
     this plots the top ten highest gain features
@@ -100,6 +97,7 @@ def plot_gain(partition):
     plt.barh(feature_names, gains, color=colors)
     plt.xlabel("Information gain (bits)")
     plt.title("Top 10 features by information gain")
+    plt.savefig("figures/infogain.png")
     plt.show()
 
 def find_combinations (combo_list):
@@ -298,8 +296,9 @@ def run_nb(train_partition,test_partition):
             best_accuracy=current_accuracy
             best_model=current_model
 
-    #return the best mdoel and bbest accuracy
-    return [best_model.thresholds,best_accuracy]
+    #return the best model and accuracy
+    return (best_model.thresholds,best_accuracy)
+
 def run_entropy_nb(train_partition,test_partition,entropy):
     """
     this runs pokemon nb with thresholds based off which splits give the most info gain based off the main entropy value.
@@ -308,19 +307,23 @@ def run_entropy_nb(train_partition,test_partition,entropy):
     entropy: a float for main entorpy.
     returns a flot of the accuracy value.
     """
-    thresholds=[]
-    #for each numeric value, find the best threshold based off info gain and add it to the thresholds list.
+    thresholds={}
+    #for each numeric value, find the best threshold based off info gain and add it to the thresholds dictionary.
     for numeric_feature in train_partition.numeric_features:
         current_gain,current_threshold=train_partition._numeric_information_gain(numeric_feature,entropy)
-        thresholds.append(current_threshold)
+        thresholds[numeric_feature]=current_threshold
+    
     #create a nb model using these thresholds
     nb_model=pokemon_NB.PokemonNB(train_partition,thresholds)
+    
     #find the number of accurate predicitons by using a for loop to go through the examples in the test data and see how many predicitons form the model are correct.
     num_accurate=0
     for example in test_partition.data:
         if example.label==nb_model.classify(example):
             num_accurate+=1
     accuracy=num_accurate/test_partition.n
+    
     return accuracy
+
 if __name__ == "__main__":
     main()
