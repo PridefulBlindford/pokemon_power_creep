@@ -29,8 +29,8 @@ class PokemonNB:
 
             #then, insert dictionaries for each feature found in the partition. 
             for feature_key in self.partition.F:
-                threshold_index=0
                 self.feature_value_counts[key][feature_key]={}
+                self.feature_value_probs[key][feature_key]={}
                 #if feature not numeric, insert in the partiiton. else insert either less than or greater than the trehsold. 
                 if feature_key not in self.partition.numeric_features:
                     for feature_value in self.partition.F[feature_key]:

@@ -99,7 +99,7 @@ def find_num_ability_list():
     #create a list for all of the possible abilities, and a list to be returned
     num_ability_list=[]
     ability_name_list=[]
-    possible_abilities=requests.get("https://pokeapi.co/api/v2/ability/?limit=374").json()["results"]
+    possible_abilities=requests.get("https://pokeapi.co/api/v2/ability/?limit=999").json()["results"]
     
     for possible_ability in possible_abilities:
         current_ability=requests.get(possible_ability["url"]).json()

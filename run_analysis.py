@@ -68,7 +68,7 @@ def main():
     
     entropy = read_files.find_entropy(train_partition.data)
     #print(entropy)
-    print("Accuracy of naive bayse model: "+str(run_entropy_nb(train_partition,test_partition,entropy)))
+    print("Accuracy of naive bayes model: "+str(run_entropy_nb(train_partition,test_partition,entropy)))
     
     # plot_gain(train_partition)
     
